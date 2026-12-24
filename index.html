@@ -2675,6 +2675,329 @@ u20:[['HTML、CSS、JavaScript 各做什麼？','內容、長相、動作。'],[
 u21:[['後端三層？','Controller 收請求、Service 管規則、Repository 拿資料。'],['算錢用什麼型別？','BigDecimal，不用 double。'],['怎麼擋 SQL 注入？','用 PreparedStatement 的參數。'],['比較兩個 String？','a.equals(b)，不用 ==。'],['404、403、500？','找不到、沒權限、伺服器自己壞掉。']],
 u22:[['排版四原則？','靠近、對齊、對比、重複。'],['最快的檢查方法？','瞇眼三秒，第一眼看到的是不是重點。'],['文字和背景的對比至少？','4.5：1。'],['Figma 最先學什麼？','Auto layout，框會跟著內容變大。'],['剪接點跳一下怎麼辦？','蓋上相關畫面，聲音繼續。']],
 u23:[['搜尋和社群廣告差在哪？','搜尋靠關鍵字，社群靠素材。'],['最高 CPC 怎麼算？','目標 CPA × 轉換率。'],['每週一定要看哪個報表？','搜尋字詞報表，把不會買的排除。'],['為什麼品牌字要分開？','本來就會來，混在一起會讓其他廣告看起來賺錢。'],['上線前最重要的檢查？','自己下測試單，確認轉換有記到。']]};
+</script><script>/* 課程內容（8）：補「作業會用到、課文原本沒教」的寫法。接在原本段落的最後，不新增段落，所以不影響已經打勾的進度。
+   STEPS：困難題的「拆成小步」。鍵是 站.組.第幾題（從 0 開始） */
+const more=(id,j,t,...b)=>UNITS.find(u=>u.id==id).less[j].b.push(`<h3>${t}</h3>`,...b);
+
+/* ---------- 第 3 站 SQL 基礎 ---------- */
+more('u3',0,'作業會用到：好幾個條件一起用',`<p><b>AND</b> 是兩個都要成立，<b>OR</b> 是一個成立就好。</p>`,{run:`SELECT order_id, order_date, channel, status
+FROM orders
+WHERE status = 'completed'
+  AND channel = 'line'
+LIMIT 5`},`<p>一個範圍用 <b>BETWEEN</b>，頭尾都包含。好幾個選一個用 <b>IN</b>，比寫一串 OR 清楚：</p>`,{run:`SELECT order_id, order_date, channel
+FROM orders
+WHERE order_date BETWEEN '2026-07-01' AND '2026-07-03'
+  AND channel IN ('line', 'organic')
+LIMIT 5`},`<p>AND 和 OR 混在一起時，一定要加括號：<code>WHERE a AND (b OR c)</code>。不加的話，電腦會先算 AND，結果常常不是你要的。</p>`);
+more('u3',2,'作業會用到：星期幾',`<p><code>strftime('%w', 日期)</code> 會給你星期幾。它回傳的是<b>文字</b>，'0' 是星期日，'6' 是星期六，所以比較時要加引號。先看它長什麼樣子：</p>`,{run:`SELECT date, strftime('%w', date) AS w
+FROM web_daily
+GROUP BY date
+LIMIT 7`},`<p>再放進剛剛學的 CASE，就能把日子分類。這裡先挑出星期一：</p>`,{run:`SELECT CASE WHEN strftime('%w', date) = '1' THEN '星期一' ELSE '其他' END AS day_type,
+       SUM(sessions) AS sessions
+FROM web_daily
+GROUP BY 1`});
+more('u3',4,'作業會用到：接三張表',`<p>想知道「<b>哪一天</b>賣出<b>哪個商品</b>」，日期在 orders，商品名稱在 products，中間靠 order_items 牽線。一次接一張，接完就執行，看列數和欄位對不對，再接下一張。</p>`,{run:`SELECT o.order_date, p.name, i.qty
+FROM orders AS o
+JOIN order_items AS i USING (order_id)
+JOIN products AS p USING (product_id)
+WHERE o.status = 'completed'
+ORDER BY o.order_date
+LIMIT 5`},`<p>能看到對的列之後，才加上 GROUP BY 和 SUM。<b>先看明細，再加總</b>，比較容易抓到錯。</p>`);
+
+/* ---------- 第 4 站 SQL 進階 ---------- */
+more('u4',1,'作業會用到：兩個步驟，和「查詢的查詢」',`<p>第二個步驟<b>不用再寫 WITH</b>，用逗號隔開就好。後面的步驟可以用前面的。</p>`,{run:`WITH a AS (
+  SELECT campaign, SUM(spend) AS spend
+  FROM ad_daily
+  GROUP BY campaign
+), b AS (
+  SELECT campaign, COUNT(*) AS orders
+  FROM orders
+  WHERE campaign IS NOT NULL
+  GROUP BY campaign
+)
+SELECT campaign, spend, orders
+FROM a JOIN b USING (campaign)`},`<p>兩邊<b>各自先變成一個活動一列</b>，最後才接。這就是避免膨脹的標準做法。</p><p>只用一次的小步驟，也可以直接放在 FROM 後面，用括號包起來，叫<b>子查詢</b>。下面先算每張訂單有幾種商品，再數「有幾張訂單超過一種」：</p>`,{run:`SELECT COUNT(*) AS orders_with_many
+FROM (
+  SELECT order_id
+  FROM order_items
+  GROUP BY order_id
+  HAVING COUNT(*) > 1
+)`},`<p>讀的時候從<b>最裡面</b>開始。寫的時候也一樣：先讓裡面那段能跑，再包外面。</p>`);
+more('u4',3,'作業會用到：每組第一名、相差幾天、自己接自己',`<p><b>每組取第一名</b>的完整寫法。這裡找每個通路最早的一張訂單：</p>`,{run:`WITH r AS (
+  SELECT channel, order_id, order_date,
+         ROW_NUMBER() OVER (PARTITION BY channel ORDER BY order_date, order_id) AS rn
+  FROM orders
+)
+SELECT channel, order_id, order_date
+FROM r
+WHERE rn = 1`},`<p><b>相差幾天</b>：<code>julianday(日期)</code> 把日期變成一個數字，兩個相減就是天數。</p>`,{run:`SELECT julianday('2026-11-30') - julianday('2026-11-01') AS days`},`<p><b>自己接自己</b>：想把同一張表的兩列放在一起比，就把它當成兩張表，各取一個名字。這裡比同一個通路的第一張和第二張訂單：</p>`,{run:`WITH r AS (
+  SELECT channel, order_id,
+         ROW_NUMBER() OVER (PARTITION BY channel ORDER BY order_date, order_id) AS rn
+  FROM orders
+)
+SELECT a.channel, a.order_id AS first_order, b.order_id AS second_order
+FROM r AS a
+JOIN r AS b ON a.channel = b.channel AND a.rn = 1 AND b.rn = 2`});
+more('u4',4,'實機任務會用到：BigQuery 的三個不同',`<p>GA4 的原始資料一天一張表，參數藏在一個格子裡。先記得這三種寫法，看得懂就好：</p>`,{code:`-- 1. 一次查很多天：表名用 *，再用 _TABLE_SUFFIX 限制日期。不限制會掃全部，會算錢
+SELECT event_name, COUNT(*) AS n
+FROM \`bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*\`
+WHERE _TABLE_SUFFIX BETWEEN '20201201' AND '20201207'
+GROUP BY event_name
+
+-- 2. 數人，不是數事件：同一個人看十次只算一個
+COUNT(DISTINCT user_pseudo_id)
+
+-- 3. 從一包參數裡，拿出名字叫 page_title 的那個
+(SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'page_title')`});
+
+/* ---------- 第 6、7 站 ---------- */
+more('u6',2,'實機任務會用到：z 值怎麼用試算表算',`<p>假設 A 組 1,000 人、50 人購買；B 組 1,000 人、65 人購買。分四步，每一步放一格：</p><ol><li>各自的購買率：50 ÷ 1,000 = 5%，65 ÷ 1,000 = 6.5%</li><li><b>合併比率</b>（假裝兩版一樣）：(50 + 65) ÷ 2,000 = 5.75%</li><li><b>運氣造成的波動</b>：√( 合併 × (1 − 合併) × (1÷A人數 + 1÷B人數) ) ≈ 1.04%</li><li>z = (6.5% − 5%) ÷ 1.04% ≈ 1.44，沒有超過 1.96，還不能說有差</li></ol>`,{code:`A人數 B2，A購買 C2，B人數 B3，B購買 C3
+合併比率 E2：=(C2+C3)/(B2+B3)
+波動     E3：=SQRT(E2*(1-E2)*(1/B2+1/B3))
+z        E4：=(C3/B3-C2/B2)/E3
+p 值     E5：=2*(1-NORM.S.DIST(ABS(E4),TRUE))`});
+more('u7',1,'這支查詢看不懂？拆開看',`<p>難的是中間那段 <code>EXISTS (…)</code>。它只回答一個問題：「<b>找得到嗎？</b>」找得到是 1，找不到是 0。</p><ol><li><b>f</b>：每位客人的首購日，一人一列</li><li><b>EXISTS</b>：對每一位客人問：「首購後 30 天內，有另一張完成訂單嗎？」</li><li><b>AVG</b>：把一堆 0 和 1 平均，就是「有回來的比例」</li></ol><p>先拿掉 AVG，看每個人的答案，就懂了：</p>`,{run:`WITH f AS (
+  SELECT customer_id, MIN(order_date) AS first_date
+  FROM orders WHERE status='completed' GROUP BY customer_id
+)
+SELECT customer_id, first_date,
+       EXISTS (
+         SELECT 1 FROM orders o
+         WHERE o.customer_id=f.customer_id AND o.status='completed'
+           AND o.order_date > f.first_date
+           AND julianday(o.order_date)-julianday(f.first_date) <= 30
+       ) AS came_back
+FROM f
+LIMIT 8`});
+more('u7',2,'作業會用到：先變成一位客人一列',`<p>分群之前，永遠先做出「一人一列」的表，再用 CASE 貼標籤。最近一次用 <code>MAX(order_date)</code>：</p>`,{run:`SELECT customer_id,
+       COUNT(*) AS n,
+       MAX(order_date) AS last_date,
+       julianday('2026-11-30') - julianday(MAX(order_date)) AS days_ago
+FROM orders
+WHERE status='completed'
+GROUP BY customer_id
+LIMIT 5`},`<p>CASE 從上往下看，<b>第一個成立的就停</b>。所以越嚴格的條件放越上面。</p>`);
+
+/* ---------- 第 11、17 站 ---------- */
+more('u11',1,'實機任務會用到：去掉重複的訂單',`<p><b>Set</b> 是一個「不會重複的名單」。每看到一個編號，先問名單裡有沒有。有就跳過，沒有就記下來：</p>`,{js:`const rows = [["A1", 100], ["A2", 200], ["A1", 100]];
+const seen = new Set();
+const result = [];
+for (const r of rows) {
+  // 看過了，跳過
+  if (seen.has(r[0])) continue;
+  seen.add(r[0]);
+  result.push(r);
+}
+console.log(result.length, "筆");`},`<p>想在條件不對時停下來，用 <code>return</code>。後面的程式就不會跑，信也不會寄出去：</p>`,{js:`function report(rows) {
+  if (rows.length === 0) {
+    console.log("沒有資料，不寄報表，改通知自己");
+    return;
+  }
+  console.log("寄出報表", rows.length, "筆");
+}
+report([]);
+report([1, 2, 3]);`});
+more('u17',2,'實機任務會用到：讓公式自己判斷種類',`<p><b>IFS</b> 從左往右看，第一個成立的就是答案。最後放一個 <code>TRUE</code> 接住剩下的。用分數當例子：</p>`,{code:`=IFS(A2="", "沒有資料", A2<60, "不及格", A2<80, "及格", TRUE, "很好")`},`<p><b>順序會改變答案。</b>如果把 <code>A2&lt;80</code> 放在 <code>A2&lt;60</code> 前面，50 分也會變成「及格」。對帳時先想：哪一種情況最特別？放最前面。</p><p>把兩份名單合成一份不重複的（Google 試算表）：</p>`,{code:`=UNIQUE({名單一!A2:A100; 名單二!A2:A100})`});
+
+/* ---------- 第 18 站 Python 基礎 ---------- */
+more('u18',0,'作業會用到：處理文字的四招',{py:`phone = " 0912-345-678 "
+# 去掉前後空白
+print(phone.strip())
+# 把 - 換成「什麼都沒有」
+print(phone.replace("-", ""))
+# 全部變小寫
+print("Line".lower())
+
+code = "TW2026"
+# 從第 0 個，拿到第 2 個之前
+print(code[0:2])
+# 從第 2 個，拿到第 6 個之前
+print(code[2:6])
+print(code[0:2] + "-" + code[2:6])`},`<p><code>[0:2]</code> 叫<b>切片</b>：頭有拿到，尾沒有拿到。位置一樣從 0 開始算。</p><p>這幾招可以接在一起，從左到右一個一個做：<code>phone.strip().replace("-", "")</code>。它們<b>不會改到原本的文字</b>，要用一個名字把結果接住。</p>`);
+more('u18',2,'作業會用到：有沒有在裡面、跳過這一個',`<p><code>in</code> 問「在不在裡面」，<code>not in</code> 問「是不是不在裡面」。<code>continue</code> 的意思是「這一個不處理，換下一個」：</p>`,{py:`blocked = ["A3", "A7"]
+for code in ["A1", "A3", "A5"]:
+    if code in blocked:
+        print(code, "跳過")
+        continue
+    print(code, "處理")`},`<p>用一份「看過的清單」，就能知道有沒有重複：</p>`,{py:`seen = []
+for name in ["小安", "小林", "小安"]:
+    if name not in seen:
+        seen.append(name)
+    else:
+        print(name, "重複了")
+print(seen)`},`<p>加總不用每次都自己寫迴圈：<code>sum([1, 2, 3])</code> 是 6，<code>max</code> 是最大，<code>min</code> 是最小。</p>`);
+more('u18',4,'把小函式組成大函式',`<p>函式裡面可以用別的函式。先把小的寫好、測過，再組起來。出錯時，一個一個試就知道是哪個壞了：</p>`,{py:`def is_vip(name):
+    return name.strip().lower() == "amy"
+
+def price_for(name, price):
+    if is_vip(name):
+        return price * 0.9
+    return price
+
+print(is_vip(" Amy "))
+print(price_for(" Amy ", 1000), price_for("Bob", 1000))`});
+
+/* ---------- 第 19 站 Python 資料分析 ---------- */
+more('u19',1,'實機任務會用到：先加總明細，再接',{code:`# 一張訂單一列
+items["gross"] = items["qty"] * items["unit_price"]
+v = items.groupby("order_id", as_index=False)["gross"].sum()
+
+# 接起來。兩邊都應該一張訂單一列，不是的話會直接報錯
+df = orders.merge(v, on="order_id", validate="one_to_one")
+df["revenue"] = df["gross"] - df["discount"]
+
+# 取月份，再分組
+df["month"] = df["order_date"].str[:7]
+print(df[df["status"] == "completed"].groupby("month")["revenue"].sum())`},`<p>每行做完就 <code>print(len(df))</code> 看列數，和第 4 站的習慣一樣。</p>`);
+more('u19',2,'作業會用到：小數、沒有值、一行寫完',{py:`# 四捨五入到小數 2 位
+print(round(3.14159, 2))
+
+# None 是「還沒有值」，不是 0
+high = None
+for p in [30, 50, 40]:
+    if high is None or p > high:
+        high = p
+print("最高", high)`},`<p>檢查有沒有值，用 <code>is None</code>，不用 <code>== 0</code>。0 是一個真的數字，None 是沒有。</p><p>「挑出來變成新的 list」可以寫成一行。讀法是：<b>要什麼、從哪裡來、什麼條件</b>：</p>`,{py:`stock = {"枕頭": 0, "床包": 12, "棉被": 3}
+low = [name for name in stock if stock[name] < 5]
+print(low)
+
+n = 3
+# 一行的 if
+print("缺貨" if n == 0 else "有貨")
+
+def both(nums):
+    # 一次交出兩個
+    return min(nums), max(nums)
+a, b = both([4, 9, 2])
+print(a, b)`},`<p>看不習慣就先用一般的 for 寫，結果一樣。能看懂別人的一行寫法就夠了。</p>`);
+more('u19',3,'實機任務會用到：比率的 7 日平均',`<p>比率不能直接平均（第 1 站的規則）。先把分子、分母各自加 7 天，再相除：</p>`,{code:`day = web.groupby("date")[["purchase", "begin_checkout"]].sum()
+r = day.rolling(7).sum()
+day["pay7"] = r["purchase"] / r["begin_checkout"]
+day["pay7"].plot()`});
+
+/* ---------- 第 20 站 網頁 ---------- */
+more('u20',0,'作業會用到：表單',`<p>表單是三樣東西：<b>說明文字、輸入格、送出按鈕</b>。label 的 <code>for</code> 要和 input 的 <code>id</code> 一樣，這樣按文字也能選到格子。點「電話」兩個字試試看：</p>`,{web:`<form>
+  <label for="phone">電話</label>
+  <input id="phone" type="tel" required>
+  <button type="submit">送出</button>
+</form>`},`<ul><li><code>type</code> 決定要填什麼：<code>text</code> 文字、<code>tel</code> 電話、<code>email</code> 信箱、<code>number</code> 數字。手機會跳出對應的鍵盤</li><li><code>required</code> 是必填，沒填會擋下來</li></ul>`);
+more('u20',2,'作業會用到：判斷和整理文字',{js:`const age = 17;
+// || 是「或」
+if (age < 18 || age > 65) {
+  console.log("不能報名");
+}
+// && 是「而且」
+if (age >= 13 && age < 18) {
+  console.log("要家長同意");
+}
+// 條件 ? 成立時 : 不成立時
+const label = age >= 18 ? "成人" : "未成年";
+console.log(label);
+
+// 去空白，再變小寫
+console.log("  Hello ".trim().toLowerCase());
+// 是不是整數
+console.log(Number.isInteger(3), Number.isInteger(3.5));`},`<p>變大寫是 <code>toUpperCase()</code>。前面加 <code>!</code> 是相反的意思：<code>!Number.isInteger(n)</code> 就是「不是整數」。<code>null</code> 代表「故意沒有值」。</p><p><b>先擋掉不合理的，再算。</b>在函式最前面用 <code>if (不合理) return null;</code>，後面就不用一直擔心。</p>`);
+more('u20',3,'作業會用到：不要改到原本的資料',`<p><code>...</code> 是「<b>把裡面的東西全部倒出來</b>」。用它做一份新的，原本的就不會被動到：</p>`,{js:`const a = [1, 2];
+// 倒出 a，再加一個
+const b = [...a, 3];
+console.log(a, b);
+
+const pillow = { name: "枕頭", price: 1290 };
+// 倒出全部，再蓋掉價格
+const sale = { ...pillow, price: 990 };
+console.log(pillow.price, sale.price);`},`<p>想改陣列裡的<b>其中一個</b>，用 map：是它就換新的，不是就照舊。<code>some</code> 是問「有沒有任何一個符合」：</p>`,{js:`const users = [{ id: 1, vip: false }, { id: 2, vip: false }];
+const next = users.map(u => u.id === 2 ? { ...u, vip: true } : u);
+console.log(next);
+console.log(users.some(u => u.vip), next.some(u => u.vip));`});
+
+/* ---------- 第 21 站 Java ---------- */
+more('u21',0,'練習會用到：數數字的迴圈',{code:`for (int i = 1; i <= 3; i++) {   // 從 1 開始；到 3 為止；每次加 1
+    System.out.println(i);
+}
+System.out.println(7 % 3);       // % 是餘數，印出 1`},`<p>括號裡三段用分號隔開：<b>從哪開始、什麼時候繼續、每次怎麼變</b>。<code>i % 2 == 0</code> 就是「i 是偶數」。</p>`);
+more('u21',1,'作業會用到：固定的狀態，和時間',`<p>狀態只有那幾種，就用 <b>enum</b>。打錯字，程式根本不能執行，比用文字安全。用外送單當例子，可以整段貼到 OneCompiler 執行：</p>`,{code:`import java.time.LocalDateTime;
+
+public class Main {
+    enum Status { WAITING, COOKING, DONE }
+
+    static Status status = Status.WAITING;
+
+    static void next() {
+        switch (status) {
+            case WAITING: status = Status.COOKING; break;
+            case COOKING: status = Status.DONE; break;
+            default: throw new IllegalStateException("已經完成了");
+        }
+    }
+
+    public static void main(String[] args) {
+        next();
+        System.out.println(status);              // COOKING
+
+        LocalDateTime start = LocalDateTime.of(2026, 11, 5, 9, 0);
+        LocalDateTime limit = start.plusHours(2);        // 兩小時後
+        LocalDateTime now = LocalDateTime.of(2026, 11, 5, 11, 0);
+        System.out.println(now.isAfter(limit));  // false：剛好兩小時不算超過
+    }
+}`},`<p><code>switch</code> 看狀態是哪一種，走那一條。每條最後要寫 <code>break</code>，不然會繼續往下跑。</p><p>把「現在幾點」當成參數傳進去，而不是在裡面自己看時鐘，才測得到「剛好 24 小時」這種邊界。</p>`);
+
+/* ---------- 拆成小步 ---------- */
+const STEPS={
+'u3.h.0':['先只查 10 月、不分組：<code>SELECT * FROM ad_daily WHERE …</code>，看得到資料再繼續。','加上 <code>GROUP BY campaign</code>，先只算花費。','一次加一個比率。每個都是「SUM 分子 ÷ SUM 分母」。CTR 要乘 100.0，CPC 和 ROAS 要乘 1.0。','每個比率外面包 <code>ROUND(…, 2)</code>。'],
+'u3.h.1':['先做出「月份、活動、花費、平台訂單」四欄，用兩個欄位分組。','加上 cpa = 花費 ÷ 訂單，記得 1.0。','條件是「加總後」的結果，所以用 HAVING，不是 WHERE。','HAVING 裡要用還沒取整數的 cpa，最後再排序。'],
+'u3.h.2':['先照課文，查出每一天是星期幾。','用 CASE 分成兩類。週末是 <code>IN (\'0\',\'6\')</code>，要有引號。','<code>GROUP BY 1</code>，加總工作階段和購買。','轉換率 = 加總的購買 ÷ 加總的工作階段。'],
+'u3.h.3':['先接三張表，列出 name、qty、unit_price，LIMIT 5 看一下。','加上兩個條件：完成、11 月。','GROUP BY name，加總 <code>qty*unit_price</code>。','由大到小排，只留 5 個。'],
+'u4.p.2':['先列出每位客人的完成張數：GROUP BY customer_id，用條件計數。','用 HAVING 只留下完成張數 = 0 的客人。','整段用括號包起來，放進 <code>SELECT COUNT(*) FROM ( … )</code>。'],
+'u4.p.3':['第一個 CTE：一張訂單一列的 gross（照課文）。','第二個 CTE：每月實收，一個月一列。中間用逗號，不用再寫 WITH。','先 SELECT 看第二個 CTE 對不對。','最後加上 <code>r - LAG(r) OVER (ORDER BY 月份)</code>。'],
+'u4.h.0':['CTE v：一張訂單一列的 gross。','CTE b：每個活動的實收。要排除沒有活動的訂單。','CTE a：每個活動的花費和平台營收，從 ad_daily 來。','a 和 b 都是一個活動一列了，這時才 JOIN，再算兩個 ROAS。'],
+'u4.h.1':['v 裡面多接 products，同時算出每張訂單的 cost。','b 改成加總 <code>gross - discount - cost</code>，就是毛利。','最後減掉 a 的花費，由大到小排。'],
+'u4.h.2':['第一個 CTE：每月、每個商品賣幾件。要接三張表。','第二個 CTE：用 ROW_NUMBER 排名。「每個月」重新排，所以 PARTITION BY 放月份。','件數一樣時，用名稱排，結果才會固定。','外面只留 rn = 1。'],
+'u4.h.3':['先替每位客人的完成訂單編號：第 1 張、第 2 張……','把這個 CTE 自己接自己：a 拿第 1 張，b 拿第 2 張，同一位客人。','用 julianday 相減，看幾列對不對。','最後才包 AVG 和 ROUND。'],
+'u4.h.4':['v 之後，做一個 CTE：11 月每天的實收，一天一列。應該有 30 列。','外面用 <code>AVG(r) OVER (ORDER BY d ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)</code>。','前 6 天不滿 7 天，會用有的天數平均。這題這樣就對。','手算第 7 天，核對一次。'],
+'u5.h.1':['先只做平台那邊：每月 meta_retargeting 的平台訂單。','再做後台那邊：每月同一個活動的訂單張數。','兩個都放進 CTE，用月份接。','多出的 % = (平台 − 後台) ÷ 後台 × 100.0。'],
+'u7.p.0':['裡面那層：每位客人的完成訂單有幾張，一人一列。','外面那層：把「張數」當成分組，數有幾個人。'],
+'u7.h.0':['從課文的同期群查詢開始改，不要從零寫。','30 改 90，首購日的條件改成 <code>&lt;= \'2026-09-01\'</code>。','first_channel 在 customers，要多接一張表。','分組從月份改成 first_channel。'],
+'u7.h.1':['v 算出每張訂單的 gross。','做出一人一列：張數、距離 11/30 幾天、累計實收。','用 CASE 貼四種標籤，外面 GROUP BY 1。','四群人數加起來，要等於有完成訂單的客人總數。'],
+'u7.h.2':['先做 f：每位客人的首購日。','f 接回 orders，只留首購後 90 天內的完成訂單。這次<b>要包含</b>首購那天。','再接 v，算毛利。','除以<b>人數</b>，不是訂單數，所以用 <code>COUNT(DISTINCT …)</code>。'],
+'u18.h.0':['先改成 <code>return text.replace("NT$", "")</code>。在程式最下面加一行 <code>print(to_number("NT$1,280"))</code>，按執行，看剩下什麼。','再接一個 replace，把逗號拿掉。','前後可能有空白，用 strip()。','最後用 int() 變成數字，return 出去。'],
+'u18.h.1':['三種寫法拿掉 / 和 -，都會變成 20261026 這八個字。先做到這裡。','年是前 4 個字，月是接下來 2 個，日是最後 2 個。用切片拿出來。','用 + 把三段和 "-" 接起來。'],
+'u18.h.2':['準備兩個空的 list：看過的編號、要留下的結果。','一筆一筆看。編號是 <code>r["id"]</code>。','沒看過：編號記下來，整筆放進結果。看過就不做事。'],
+'u18.h.3':['先不管來源和狀態，只做「去重複後的總金額」，測過再繼續。','加上狀態：先 strip 再 lower，不是 completed 就 continue。','用一樣的方法加上來源。參數 channel 也要整理，因為別人可能傳 " LINE "。','金額用你第 1 題寫的 to_number。把那個函式一起貼進來。'],
+'u19.h.0':['先寫出每個位置 i：<code>for i in range(len(data))</code>。','i + 1 小於 n，代表前面不夠，放 None。','夠的話，拿 <code>data[i+1-n : i+1]</code>，算平均。用紙筆試 i = 2、n = 3，看拿到哪三個。','四捨五入到 2 位。'],
+'u19.h.1':['先記住「到目前為止的最高點」，一開始是 None。','每一天：先更新最高點，再算跌了多少 = (今天 − 最高) ÷ 最高。','另外記住跌最多的那次。','最後乘 100，四捨五入。沒跌過就回傳 0。'],
+'u19.h.2':['先做第一個：一個一個看 orders 的編號，不在 payments 裡就放進 list。','第二個反過來做。','第三個：兩邊都有，而且金額不一樣。','三個都用 sorted() 排好，再 <code>return a, b, c</code>。'],
+'u20.h.0':['最前面先擋：不是整數、小於 1、大於 10，都 <code>return null</code>。','算小計。先不管折扣碼，讓 <code>total(1, "")</code> 對。','折扣碼先 trim 再變大寫，才比較。還要小計滿 1,000。','運費用「折扣<b>後</b>」的金額判斷。3 件有折扣碼時是 1,400，要付運費。'],
+'u20.h.1':['先問：購物車裡有沒有同樣的 id？用 some。','沒有：回傳新的陣列，原本的倒出來，後面加上 item。','有：用 map。是那一個就做一份新的，qty 相加；其他照舊。','不要用 push，也不要寫 <code>x.qty = …</code>，那會改到原本的。'],
+'u20.h.2':['先寫 label、input、button 三行，放在 form 裡。','input 取一個 id，label 的 for 寫一樣的名字。','input 加上 type 和 required。']
+};
+/* ---------- 職缺原文有寫、課程原本沒有的 ---------- */
+more('u4',4,'職缺常寫的字：ETL、資料倉儲、BI',`<p>這三個字是同一條路的三段：</p><ul><li><b>ETL：</b>把資料從各系統<b>拿出來</b>（Extract）、<b>整理好</b>（Transform）、<b>放進去</b>（Load）。</li><li><b>資料倉儲（DW）：</b>放整理好的資料的地方，專門給人查，不影響正在賣東西的系統。</li><li><b>BI：</b>從倉儲拿資料，做成圖表給主管看，例如 Power BI。</li></ul><p>你已經做過小型的 ETL：拿出訂單、排除取消的、算出每天的合計。最後一步是存成一張新表。下面先看「整理」這一步：</p>`,{run:`SELECT order_date, channel,
+       COUNT(*) AS orders
+FROM orders
+WHERE status = 'completed'
+GROUP BY order_date, channel
+ORDER BY order_date, channel
+LIMIT 5`},`<p>正式的 ETL 每天自動跑，還要檢查三件事：今天有沒有跑、列數有沒有突然變少、重跑一次會不會變成兩倍。</p>`);
+more('u17',4,'另一條路：電腦審計在查什麼',`<p>會計師查帳時，數字都來自系統。系統不可靠，數字就不可信。<b>電腦審計</b>就是去檢查系統，常看這幾件事：</p><ul><li><b>帳號權限：</b>離職的人帳號關了沒？一個人能不能自己建付款又自己核准？</li><li><b>程式變更：</b>改程式有沒有申請、測試、核准？寫程式的人能不能自己放上線？</li><li><b>備份：</b>有備份還不夠，有沒有真的還原過？</li></ul><p>查法和對帳一樣，拿兩份名單比對。例：人資的離職名單有 12 人，系統裡還有 2 個帳號可以登入。</p><p>寫發現時用四句：<b>應該怎樣、實際怎樣、會有什麼風險、建議怎麼改。</b></p><p>「離職當天應停用帳號。抽查 12 人，2 人的帳號在離職 30 天後仍可登入。離職員工可能看到客戶資料。建議人資每天把離職名單傳給資訊部，當天停用。」</p>`);
+more('u21',3,'系統管理職缺會用到：網路和 Linux',`<p>打開一個網站，後面發生四件事：</p><ol><li><b>DNS</b> 像電話簿，把網址換成 <b>IP 位址</b>。</li><li><b>TCP/IP</b> 負責把資料送到，掉了會重送。</li><li><b>連接埠（port）</b>像分機號碼。網頁 HTTPS 通常是 443。</li><li><b>HTTP</b> 是送到之後說話的規則：要什麼、給什麼。</li></ol><p><b>有人說「網站打不開」，照順序查：</b>別的網站可以嗎？換手機網路可以嗎？網址找得到 IP 嗎？最後才看伺服器。</p><p>在 Windows 按開始，打 <code>cmd</code>，可以試這兩個，只是查看，不會改到電腦：</p>`,{code:`nslookup example.com
+ping example.com`},`<p>第一個查 IP，第二個看有沒有回應。有些網站會擋 ping，沒回應不一定是壞了。</p><p>很多伺服器用 <b>Linux</b>，沒有滑鼠，靠打字。先認得這幾個：</p>`,{code:`pwd                    # 我在哪個資料夾
+ls -l                  # 這裡有什麼檔案
+cd logs                # 進去 logs 資料夾
+tail -n 20 app.log     # 看紀錄檔最後 20 行
+grep ERROR app.log     # 找出有 ERROR 的行
+df -h                  # 硬碟還剩多少`},`<p>系統出錯時，最常做的就是 <code>tail</code> 和 <code>grep</code>：先看紀錄檔，再猜原因。</p>`);
+
+/* 複習卡：加在每站的最後，已經有的卡片不受影響 */
+for(const[k,v]of Object.entries({
+u3:[['BETWEEN 有沒有包含頭尾？','有，兩邊都包含。'],['AND 和 OR 混用要注意什麼？','加括號。不加的話會先算 AND。']],
+u4:[['第二個 CTE 要不要再寫 WITH？','不用，用逗號隔開。'],['怎麼取每組第一名？','CTE 裡用 ROW_NUMBER，外面 WHERE rn = 1。'],['ETL 是哪三步？','拿出來、整理好、放進去。']],
+u18:[['code[0:2] 會拿到哪幾個字？','第 0 和第 1 個，不包含第 2 個。'],['for 裡的 continue 是什麼意思？','這一個不處理，直接換下一個。']],
+u19:[['None 和 0 差在哪？','None 是沒有值，0 是一個真的數字。']],
+u20:[['怎麼改資料又不動到原本的？','用 ... 倒出來做一份新的，不要 push。'],['label 怎麼連到輸入格？','label 的 for 和 input 的 id 一樣。']],
+u21:[['狀態為什麼用 enum，不用文字？','打錯字時不能執行，馬上會發現。'],['DNS 做什麼？','把網址換成 IP 位址，像電話簿。'],['伺服器出錯，先看什麼？','紀錄檔。用 tail 看最後幾行，用 grep 找 ERROR。']],
+u17:[['電腦審計常查哪三件事？','帳號權限、程式變更、備份能不能還原。'],['稽核發現用哪四句寫？','應該怎樣、實際怎樣、有什麼風險、建議怎麼改。']]
+}))KEYS[k].push(...v);
 </script><script>/* 名詞庫。每列：名稱|別名（逗號）|全名與由來|意思|例子|分類|來源代號 */
 const SRC={ga:['Google Analytics 說明','https://support.google.com/analytics/answer/10089681'],gaev:['Google Analytics：事件','https://support.google.com/analytics/answer/9322688'],gadim:['Google Analytics：維度與指標','https://support.google.com/analytics/answer/9143382'],utm:['Google Analytics：自訂廣告活動網址','https://support.google.com/analytics/answer/10917952'],gtm:['Google 代碼管理工具說明','https://support.google.com/tagmanager/answer/6102821'],
 roas:['Google Ads：目標廣告投資報酬率','https://support.google.com/google-ads/answer/6268637'],ctr:['Google Ads：點閱率','https://support.google.com/google-ads/answer/2615875'],cpc:['Google Ads：單次點擊出價','https://support.google.com/google-ads/answer/116495'],cpm:['Google Ads：每千次曝光','https://support.google.com/google-ads/answer/6310'],cvr:['Google Ads：轉換率','https://support.google.com/google-ads/answer/2684489'],cpa:['Google Ads：目標單次操作出價','https://support.google.com/google-ads/answer/6268632'],qs:['Google Ads：品質分數','https://support.google.com/google-ads/answer/6167118'],imp:['Google Ads：曝光','https://support.google.com/google-ads/answer/6320'],
@@ -2797,7 +3120,15 @@ README||read me，「請讀我」。|專案的說明書，打開專案第一個�
 請款||英文 capture。|信用卡先授權（保留額度），請款才真的收錢。|出貨後才請款。|金流與財務|
 對帳||英文 reconciliation，「使一致」。|把兩邊的紀錄逐筆比對。|訂單系統有、金流沒有的，就要查。|金流與財務|
 內部控制|內控|英文 internal control。|公司防止錯誤和舞弊的規則。|建立付款的人，不能自己核准。|金流與財務|coso
-滑價||英文 slippage，「滑掉」。|想買的價格和實際成交價的差。|想用 100 元買，成交在 100.3 元。|金流與財務|inv`.split('\n').map((l,i)=>{const[n,a,o,m,e,c,s]=l.split('|');return{i,n,a:a?a.split(','):[],o,m,e,c,s:SRC[s]||null}});
+滑價||英文 slippage，「滑掉」。|想買的價格和實際成交價的差。|想用 100 元買，成交在 100.3 元。|金流與財務|inv
+ETL||Extract、Transform、Load：拿出、轉換、載入。|把資料從各系統拿出來、整理好、放到查詢用的地方。|每天凌晨把訂單整理成每日合計表。|程式|
+資料倉儲|DW|英文 data warehouse，資料的倉庫。|專門放整理好、給人查的資料，不影響正在運作的系統。|分析師查倉儲，不直接查結帳系統。|程式|
+MES||Manufacturing Execution System，製造執行系統。|工廠用來記錄和控制生產過程的系統。|查這批貨現在做到哪一站。|程式|
+電腦審計||審計是「查帳」。這裡查的是產生帳的系統。|檢查公司的系統可不可靠，例如權限、變更和備份。|比對離職名單和還能登入的帳號。|金流與財務|
+DNS||Domain Name System，網域名稱系統。|把網址換成 IP 位址，像電話簿。|輸入 example.com，先由 DNS 找到主機在哪。|程式|
+IP 位址||Internet Protocol，網際網路協定。|網路上每台主機的地址。|192.0.2.1 是一個範例位址。|程式|
+TCP/IP||Transmission Control Protocol 和 Internet Protocol。|網路傳資料的基本規則：找到地址、確定送到。|資料掉了，TCP 會重送。|程式|
+Linux||作者 Linus Torvalds 1991 年做的，名字來自他的名字和 Unix。|很多伺服器用的作業系統，常用打字操作。|用 ls 看資料夾裡有什麼。|程式|`.split('\n').map((l,i)=>{const[n,a,o,m,e,c,s]=l.split('|');return{i,n,a:a?a.split(','):[],o,m,e,c,s:SRC[s]||null}});
 const TKEY=new Map(TERMS.flatMap(t=>[t.n,...t.a].map(k=>[k,t])));
 const TRE=new RegExp([...TKEY.keys()].sort((a,b)=>b.length-a.length).map(k=>{const r=k.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&');return(/^[A-Za-z]/.test(k)?'(?<![A-Za-z0-9_./-])':'')+r+(/[A-Za-z0-9]$/.test(k)?'(?![A-Za-z0-9_])':'')}).join('|'),'g');
 </script><script>{
@@ -2951,7 +3282,7 @@ function quest(u,k,i,q,sub){const id=eid(u,k,i),v=get('a:'+qid(u,k,i),''),dis=su
   if(q.k=='sql')h=editor(id,v||q.st||'',5,`第 ${i+1} 題的 SQL`).replace('class="sql"',`class="sql" data-a="${qid(u,k,i)}"`);
   if(LG[q.k])h=editor(id,v||q.st||'',6,`第 ${i+1} 題的程式`,q.k).replace('class="sql"',`class="sql" data-a="${qid(u,k,i)}" ${dis}`);
   if(q.k=='text')h=`<textarea id="${id}" data-a="${qid(u,k,i)}" maxlength="4000" rows="${q.big?14:7}" aria-label="第 ${i+1} 題作答">${esc(v)}</textarea><p class="dim"><small><span data-n="${id}">${[...v].length}</span> 字。${ai()?'交卷後可以請 Claude 批改，也會出現參考寫法。':'交卷後可以自己對照評分，也會出現參考寫法。'}</small></p>${q.img&&ai()?`<label class="dim" for="img-${id}">附上截圖，最多 3 張（只在批改時傳給 Claude，這裡不會保存；先遮住姓名、Email 和帳號）</label><input type="file" id="img-${id}" accept="image/png,image/jpeg,image/webp" multiple>`:''}`;
-  return`<div class="q">${q.after?'<p class="no">主管看完，又來了一封信</p>':''}<p>${i+1}. ${esc(q.q)}</p>${h}${q.hint&&!sub?`<details><summary>提示</summary><p>${esc(q.hint)}</p></details>`:''}<div class="rv" id="rv-${id}"></div></div>`}
+  return`<div class="q">${q.after?'<p class="no">主管看完，又來了一封信</p>':''}<p>${i+1}. ${esc(q.q)}</p>${h}${q.hint&&!sub?`<details><summary>提示</summary><p>${esc(q.hint)}</p></details>`:''}${!sub&&STEPS[qid(u,k,i)]?`<details class="small"><summary>還是不會？拆成小步</summary><p class="dim">${q.k=='py'?'函式要叫它才會動：在最下面加一行 <code>print(函式名(…))</code>，再按「執行」。':q.k=='js'?'函式要叫它才會動：在最下面加一行 <code>console.log(函式名(…))</code>，再按「執行」。':''}做完一步就執行一次，對了再做下一步。</p><ol>${STEPS[qid(u,k,i)].map(x=>`<li>${x}</li>`).join('')}</ol></details>`:''}<div class="rv" id="rv-${id}"></div></div>`}
 const parseNum=s=>{const x=String(s).normalize('NFKC').replace(/[,%\s元$]|NT/g,'').replace(/[−–]/g,'-');return x===''||isNaN(x)?NaN:+x};
 const needDB=I=>I.some(q=>q.sol&&q.k=='sql'||q.sql||q.dyn);
 async function truth(q){return q.sql?(await run(q.sql)).rows[0][0]:q.dyn?q.o.indexOf((await run(q.dyn)).rows[0][0]):q.a}
@@ -3097,7 +3428,7 @@ const dark=()=>root.dataset.mode?root.dataset.mode=='dark':root.dataset.theme?ro
 function mode(m){M0=m;ls(MK,m);if(m=='auto')delete root.dataset.mode;else root.dataset.mode=m;const d=dark(),b=$('#mode');root.classList.toggle('night',d);b.textContent=d?'白天版':'晚上版';b.setAttribute('aria-label',d?'換成白天版':'換成晚上版');$('meta[name=theme-color]')?.setAttribute('content',d?'#292c29':'#f7f5ef')}
 $('#mode').onclick=()=>{mode(dark()?'light':'dark');if($('#ms'))render(true)};night.addEventListener('change',()=>mode(M0));new MutationObserver(()=>mode(M0)).observe(root,{attributeFilter:['data-theme']});
 addEventListener('resize',fit);mode(M0);zoom(Z0);
-function morePage(){main.innerHTML=`<section><h1>更多</h1><div class="today">${[['guide','使用說明','怎麼用、哪個版本能做什麼'],['data','備份和重置','備份、還原、重新開始'],['apply','投實習','時程、履歷、面試、投遞紀錄'],['start','新手起步','完全沒學過，從這裡開始'],['jobs','職缺','企業要什麼、先學哪幾站'],['work','成果夾','你寫過的報告和提案'],['sheet','速查表','公式、指標和說法'],['terms','專有名詞','意思、由來和例子']].map(x=>`<a href="#${x[0]}"><b>${x[1]}</b><small>${x[2]}</small></a>`).join('')}</div>
+function morePage(){main.innerHTML=`<section><h1>更多</h1><div class="today">${[['guide','使用說明','怎麼用、哪個版本能做什麼'],['data','備份和重置','備份、還原、重新開始'],['apply','投實習','時程、履歷、面試、投遞紀錄'],['start','新手起步','完全沒學過，從這裡開始'],['jobs','職缺','企業要什麼、先學哪幾站'],['gig','接案試算','真正時薪、到府檢查表、訊息範本'],['work','成果夾','你寫過的報告和提案'],['sheet','速查表','公式、指標和說法'],['terms','專有名詞','意思、由來和例子']].map(x=>`<a href="#${x[0]}"><b>${x[1]}</b><small>${x[2]}</small></a>`).join('')}</div>
   <h2>白天／晚上</h2><div class="row" id="ms">${[['auto','跟著裝置'],['light','白天版'],['dark','晚上版']].map(x=>`<button data-m="${x[0]}" aria-pressed="${x[0]==M0}" class="${x[0]==M0?'go':''}">${x[1]}</button>`).join('')}</div>
   <h2 style="margin-top:44px">字的大小</h2><div class="row" id="zs">${[[.9,'小'],[1,'一般'],[1.15,'大'],[1.3,'特大']].map(x=>`<button data-z="${x[0]}" aria-pressed="${x[0]==Z0}" class="${x[0]==Z0?'go':''}">${x[1]}</button>`).join('')}</div></section>`;
   $('#ms').onclick=e=>{const b=e.target.closest('[data-m]');if(b){mode(b.dataset.m);render(true)}};
@@ -3136,14 +3467,14 @@ function guidePage(){const v=VER(),c={phone:1,app:2,web:3}[v],H=(t,b)=>`<h2 styl
   ${H('你現在用的版本',`<p>你現在用的是「<b>${VN[v]}</b>」。三個版本的內容一樣，差別在批改、網路和進度。</p><h3>這個版本不能做，或要注意的</h3><ul>${VCAN.filter(r=>r[c]!='可以').map(r=>`<li><b>${r[0]}</b>：${r[c]}</li>`).join('')}</ul><h3>三個版本比一比</h3><p class="dim"><small>手機上可以左右滑。</small></p><div class="scroll"><table class="wide"><thead><tr><th>功能</th>${['手機版','離線 App','Claude 網頁版'].map((x,n)=>`<th>${x}${n+1==c?'（現在）':''}</th>`).join('')}</tr></thead><tbody>${VCAN.map(r=>`<tr><td><b>${r[0]}</b></td>${r.slice(1).map(x=>`<td>${x.startsWith('不行')?`<span class="no">${x}</span>`:x}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p>三個版本的進度<b>不會自動同步</b>。建議選一個當主要的。要搬進度，用備份檔。</p>`)}
   ${H('一站怎麼走',`<ol><li><b>讀課文。</b>有虛線的字，點一下會出現解釋。不懂就用課文下面的「問老師」。</li><li><b>練習。</b>全部寫完再按交卷，答案才會出現。答錯的題目，隔天會請你重做。</li><li><b>困難作業。</b>主管會給情境和資料。有計算題，也有要寫報告的文字題。</li><li><b>實機任務。</b>打開真的工具做一次，把結果寫下來。</li><li><b>閉卷考。</b>在「我的實力」裡。限時、沒有提示，隔一週再考一次，才算真的會。</li></ol>`)}
   ${H('文字題怎麼批改',`<p>先寫至少 20 個字，再交卷。交卷後，題目下面會出現批改的按鍵。</p><h3>方法一：直接送網路 AI 批改</h3><ol><li>按「直接送網路 AI 批改」，會打開 Google。</li><li>它問「要繼續搜尋嗎」，按「是，請繼續」。</li><li>看完後，按 Google 回覆下面的「複製」。</li><li>回到這裡，貼到「貼回批改結果」，確認分數，按「存下來」。</li></ol><h3>方法二：送給主管審</h3><p>${v=='web'?'按「送給主管審」，大約半分鐘。第一次用時，Claude 會問你要不要允許，請按允許。分數會自動存下來。':'只有 Claude 網頁版才有這個按鍵。'}</p><h3>方法三：自己對照評分</h3><p>打開「自己對照評分」，誠實勾選，按「記下自評」。沒有網路也能用。</p>`)}
-  ${H('每一頁在做什麼',`<div class="scroll"><table><tbody>${[['home','路線','23 站的地圖，和今天該做的事'],['practice','練習','加練題庫、重做錯題、SQL 和程式練習場'],['review','複習','重點整理、單字卡、筆記'],['skill','我的實力','會什麼、還缺什麼、閉卷考'],['terms','名詞','115 個專有名詞的意思和由來'],['sheet','速查表','公式和常用說法，可以搜尋'],['jobs','職缺','企業要什麼，先學哪幾站'],['apply','投實習','什麼時候投、寫履歷、練面試、記錄投了哪些'],['work','成果夾','你寫過的報告，可以整理成作品集'],['data','備份和重置','備份、搬進度、重新開始']].map(x=>`<tr><td><a href="#${x[0]}"><b>${x[1]}</b></a></td><td>${x[2]}</td></tr>`).join('')}</tbody></table></div><p>手機下面只放五個，其他的在「更多」。左上角有「返回」。</p>`)}
+  ${H('每一頁在做什麼',`<div class="scroll"><table><tbody>${[['home','路線','23 站的地圖，和今天該做的事'],['practice','練習','加練題庫、重做錯題、SQL 和程式練習場'],['review','複習','重點整理、單字卡、筆記'],['skill','我的實力','會什麼、還缺什麼、閉卷考'],['terms','名詞','115 個專有名詞的意思和由來'],['sheet','速查表','公式和常用說法，可以搜尋'],['jobs','職缺','企業要什麼，先學哪幾站'],['gig','接案試算','算真正時薪、到府檢查表、大字說明單、兩週試賣'],['apply','投實習','什麼時候投、寫履歷、練面試、記錄投了哪些'],['work','成果夾','你寫過的報告，可以整理成作品集'],['data','備份和重置','備份、搬進度、重新開始']].map(x=>`<tr><td><a href="#${x[0]}"><b>${x[1]}</b></a></td><td>${x[2]}</td></tr>`).join('')}</tbody></table></div><p>手機下面只放五個，其他的在「更多」。左上角有「返回」。</p>`)}
   ${H('遇到問題',Q('按了送出，好像沒反應？','文字題要先寫至少 20 個字，也要先交卷。看按鍵旁邊的小字，它會說明原因。「直接送網路 AI」和手機版的「問老師」，會在新的分頁打開 Google；沒跳出來的話，可能是瀏覽器擋住了，請允許這個網站開新視窗。')+Q('進度不見了？','先確認打開的是同一個版本、同一個瀏覽器。手機主畫面的 App 和 Safari，進度可能是分開的。有備份檔的話，到「備份和重置」還原。')+Q('怎麼把手機的進度搬到電腦？','手機打開「備份和重置」，下載或複製。把內容傳給自己，在電腦打開同一頁，貼上，按「還原」。')+Q('怎麼裝到手機主畫面？','iPhone 用 Safari 打開公開網址，按分享，選「加入主畫面」。Android 用 Chrome 打開，按右上角「⋮」，選「安裝應用程式」。裝好後先連網打開一次。Claude 網頁版不能這樣離線使用。')+Q('字太小，或晚上太亮？','到「更多」調字的大小，或選白天版、晚上版。')+Q('AI 改的分數準嗎？','只能參考，AI 也會改錯。計算、SQL 和程式題有固定答案，以平台的結果為準。')+Q('我的答案會被別人看到嗎？','不會放到公開網站上。只有你按批改或問老師時，內容才會傳給 Google 或 Claude。不要寫個人資料。'))}</section>`;$('#gt').onclick=()=>tour(0)}
 /* ---------- 1 分鐘教學 ---------- */
 const TOUR=[['歡迎，新來的實習生','你在網路寢具店「島日家居」實習。這裡有 23 站，從看懂數字，到能自己接案。不會也沒關係，每一站都從零開始教。'],['從哪裡開始','首頁最上面的大按鈕，會帶你到現在該做的地方。下面的「今天做這些」，會提醒你該複習什麼。'],['每一站做四件事','讀課文 → 練習 → 困難作業 → 實機任務。整組交卷後，才會看到答案。'],['看不懂的時候','有虛線的字，點一下就有解釋。課文下面可以「問老師」。左上角可以返回上一頁。'],['寫完怎麼知道對不對','計算和程式題，交卷後自動批改。文字題按「直接送網路 AI 批改」，再把結果貼回來，分數就會記下來。'],['別忘了備份','在「更多」裡的「備份和重置」，每週備份一次。想重來，也在那一頁重置。']];
 function tour(n){const e=$('#tour'),T=TOUR[n];ls('skill-lab-tour',1);e.innerHTML=`<p class="dim">${n+1}／${TOUR.length}</p><h2>${T[0]}</h2><p>${T[1]}</p><div class="row">${n?'<button data-tr="b">上一步</button>':''}${n<TOUR.length-1?'<button class="go" data-tr="n">下一步</button><button data-tr="x">跳過</button>':'<button class="go" data-tr="s">開始</button><button data-tr="g">看完整說明</button>'}</div>`;if(!e.open)e.showModal();$('.go',e).focus();
   e.onclick=x=>{const a=x.target.closest('[data-tr]')?.dataset.tr;if(!a)return;if(a=='n')tour(n+1);else if(a=='b')tour(n-1);else{e.close();if(a=='g')location.hash='guide';if(a=='s')location.hash='home'}}}
 /* ---------- 投實習：時程、履歷、面試、投遞紀錄 ---------- */
-const WHEN=[['蝦皮購物暑期實習','3/2 到 3/31','大三以上，不限科系；營運、行銷、產品、數據等','https://careercenter.ncu.edu.tw/internship/show/888'],['勤業眾信審計暑期實習','4/5 截止','大三以上會計或商管，要修過初級會計，要交成績單','https://careers.apac.deloitte.com/Taiwan/content/2026-AA-Summer-Internship-Program/?locale=zh_TW'],['統一企業暑期行銷實習','3/13 刊登，4/19 截止','不限科系，時薪 220 元','https://cd.nccu.edu.tw/job/view/2179'],['電通北極星實習','4/13 到 5/6','行銷、創意、媒體、數據，7 月開始','https://www.dentsu.com/tw/zh/news-releases/2026-04-14-2026-northstar-internship'],['青年署暑期社區職場體驗','每年 5 月上架職缺','大專以上在學，去非營利組織','https://rich.yda.gov.tw/project/Vac'],['鼎新數智年度實習（留任型）','11/8 截止','隔年畢業的人，2 月到 6 月實習','https://management.ntu.edu.tw/en/IB/board/detail/sn/21330']];
+const WHEN=[['長榮航空資訊實習','10/6 公告，11/3 截止','資訊相關科系大四、碩二。各學期學業平均 70 分、操行 80 分以上，要交英檢成績單，由學校統一報名。每月 38,000 元','https://im.mgt.ncu.edu.tw/homes/9587/post'],['增你強軟體實習','11 月招募中，沒有寫截止日','資工、資管等科系，要有 Java 和 JavaScript 基礎。一年制從大三升大四的 7 月開始','https://www.technice.com.tw/work-place/331988/'],['滙豐暑期實習','9/16 到 10/31','後年畢業的在校生，不限科系，八週','https://money.udn.com/money/story/5613/9758789'],['蝦皮購物暑期實習','3/2 到 3/31','大三以上，不限科系；營運、行銷、產品、數據等','https://careercenter.ncu.edu.tw/internship/show/888'],['勤業眾信審計暑期實習','4/5 截止','大三以上會計或商管，要修過初級會計，要交成績單','https://careers.apac.deloitte.com/Taiwan/content/2026-AA-Summer-Internship-Program/?locale=zh_TW'],['統一企業暑期行銷實習','3/13 刊登，4/19 截止','不限科系，時薪 220 元','https://cd.nccu.edu.tw/job/view/2179'],['電通北極星實習','4/13 到 5/6','行銷、創意、媒體、數據，7 月開始','https://www.dentsu.com/tw/zh/news-releases/2026-04-14-2026-northstar-internship'],['青年署暑期社區職場體驗','每年 5 月上架職缺','大專以上在學，去非營利組織','https://rich.yda.gov.tw/project/Vac'],['鼎新數智年度實習（留任型）','11/8 截止','隔年畢業的人，2 月到 6 月實習','https://management.ntu.edu.tw/en/IB/board/detail/sn/21330']];
 const NOWDO=m=>m==11||m<=1?['現在先準備','寫好一頁履歷，挑兩份作品，列出 20 家想投的公司。同時就可以投「長期實習」，它全年都有缺。']:m<=4?['現在是暑期實習的旺季','每週固定投 5 份。每一份都改履歷的第一個作品，對上那個職缺。']:m<=7?['現在多半是最後補人，或實習中','每天看一次新職缺，補人時常常很快就截止。沒有上的，就投長期實習。']:['現在是下學期和留任型實習的季節','明年畢業的人，10 到 11 月很多大公司就截止了。其他人投長期實習，並準備明年春天。'];
 const CVF=[['job','想投的職缺','例如：行銷數據實習生',1],['edu','學校、科系、年級','例如：○○大學資管系三年級',1],['time','每週可以上班幾天，從什麼時候開始','例如：每週 3 個整天，2 月中開始，可以做滿 6 個月',1],['p1','作品 1：做了什麼、怎麼做、結果','例如：健檢 4 個模擬廣告活動，用 SQL 算出毛利，找出 1 個每月虧 1.8 萬元的活動，建議停掉',3],['p2','作品 2','格式一樣。最少要有一個數字',3],['p3','作品 3（沒有可以空白）','',3],['me','哪些是你自己做的，哪些有 AI 幫忙','例如：問題定義、查核和結論是我做的。程式由 AI 產生，我測試過 12 個案例',2],['exp','打工、社團、比賽','例如：飲料店打工 1 年，尖峰時段每小時處理 60 張單',2],['link','作品連結','貼網址，先用無痕視窗確認別人打得開',1]];
 const cvSkill=()=>EXAMS.filter(e=>passes(e.id).length&&get('x:'+e.id,[]).at(-1).ok).map(e=>e.t);
@@ -3157,7 +3488,7 @@ const IVQ=[['請用一分鐘介紹自己。','想知道你和這個職缺的關�
 const APS=['想投','已投','面試','錄取','沒有上'],apL=()=>{try{const a=JSON.parse(get('a:ap.list','[]'));return Array.isArray(a)?a.filter(x=>x&&typeof x=='object').map(x=>({c:String(x.c??''),j:String(x.j??''),d:/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d:'',s:APS[+x.s]?+x.s:0,n:String(x.n??'')})):[]}catch{return[]}},dayN=d=>Math.floor((Date.now()-new Date(d+'T00:00').getTime())/864e5),today0=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const ivAsk=n=>`你是台灣公司的實習面試官，標準高但不羞辱人。題目：${IVQ[n][0]}\n我的回答：${String(get('a:iv.'+n,'')).trim()}\n請用繁體中文、簡單的字：給 0 到 100 分，說最好的一句和最弱的一句，把最弱的那句改好，再追問我一題。不要幫我編沒做過的事。`;
 function applyPage(){const n=NOWDO(new Date().getMonth()),K=cvSkill();main.innerHTML=`<section><h1>投實習</h1><p class="big">學會技能，還要讓對方看到。這一頁帶你從準備到面試。</p><div class="row">${[['ap-when','什麼時候投'],['ap-cv','寫履歷'],['ap-iv','練面試'],['ap-log','投遞紀錄'],['ap-safe','薪水和安全']].map(x=>`<button data-go="${x[0]}">${x[1]}</button>`).join('')}</div>
-  <h2 id="ap-when" style="margin-top:44px">1. 什麼時候投</h2><p><b>${n[0]}。</b>${n[1]}</p><ul><li><b>暑期實習：</b>7 到 8 月上班。下面查到的例子，多在 3 到 5 月收件。大公司名額少、很多人投。</li><li><b>長期實習：</b>學期中每週 2 到 3 天，至少做半年，全年都有缺。中小型公司多，比較看作品和能上班的時間。</li><li><b>留任型實習：</b>給快畢業的人，前一年 10 到 11 月就截止。</li></ul><p>下面是 2026 年的實際收件日，讓你抓時間。<b>下一次的日期還要看官網。</b></p><div class="scroll"><table class="wide"><thead><tr><th>計畫</th><th>2026 年收件</th><th>條件</th></tr></thead><tbody>${WHEN.map(x=>`<tr><td><a href="${x[3]}" target="_blank" rel="noopener noreferrer"><b>${x[0]}</b></a></td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</tbody></table></div><p>找職缺：104、Cake、Yourator 搜尋「實習」，加上學校職涯中心和系辦公告。想拿學分的話，先問系辦：哪一年可以修、要先交什麼文件。</p>
+  <h2 id="ap-when" style="margin-top:44px">1. 什麼時候投</h2><p><b>${n[0]}。</b>${n[1]}</p><ul><li><b>暑期實習：</b>7 到 8 月上班。下面查到的例子，多在 3 到 5 月收件。大公司名額少、很多人投。</li><li><b>長期實習：</b>學期中每週 2 到 3 天，至少做半年，全年都有缺。中小型公司多，比較看作品和能上班的時間。</li><li><b>留任型實習：</b>給快畢業的人，前一年 10 到 11 月就截止。</li><li><b>由學校報名的實習：</b>有些公司只收學校送的名單，自己投沒有用。每年 9 月起，每週看一次系網的「實習」公告。</li></ul><p><b>有成績門檻的，要提早一年準備。</b>例如「各學期平均 70 分以上」，差一個學期就可能不能報。先看歷年成績單，再決定要不要把它當目標。</p><p>下面是 2026 年的實際收件日，讓你抓時間。<b>下一次的日期還要看官網。</b></p><div class="scroll"><table class="wide"><thead><tr><th>計畫</th><th>2026 年收件</th><th>條件</th></tr></thead><tbody>${WHEN.map(x=>`<tr><td><a href="${x[3]}" target="_blank" rel="noopener noreferrer"><b>${x[0]}</b></a></td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</tbody></table></div><p>找職缺：104、Cake、Yourator 搜尋「實習」，加上學校職涯中心和系辦公告。想拿學分的話，先問系辦：哪一年可以修、要先交什麼文件。</p>
   <h2 id="ap-cv" style="margin-top:44px">2. 寫履歷</h2><p>打字就會自動存在這台裝置。不要寫身分證字號、地址和生日。</p>${CVF.map(f=>`<label for="cv-${f[0]}"><b>${f[1]}</b></label><textarea id="cv-${f[0]}" data-a="cv.${f[0]}" data-cv rows="${f[3]}" maxlength="600" style="min-height:0;margin:4px 0 14px" placeholder="${esc(f[2])}">${esc(get('a:cv.'+f[0],''))}</textarea>`).join('')}
   <p><b>技能：</b>${K.length?`${K.map(esc).join('、')}。這些你閉卷考過了，可以放心寫。`:'你還沒通過任何一項閉卷考，所以這裡先空著。<a href="#skill-exam">去考一項</a>，通過後會自動出現。'}</p><h3>自動檢查</h3><div id="cvc"></div><h3>履歷草稿</h3><div class="paper" id="cvt" style="white-space:pre-wrap;overflow-wrap:anywhere"></div><div class="row" style="margin-top:12px"><button class="go" id="cvb">複製草稿</button><a class="btn" href="#work">去成果夾挑作品</a><small class="dim" id="cvm" role="status"></small></div>
   <details><summary>成績普通要不要寫？</summary><p>對方沒問，可以不寫，把位置留給作品。對方要成績單就照實交，不能改數字。有些計畫一定要成績單，例如上面的審計實習，先看清楚再決定要不要花時間投。</p></details>
@@ -3183,7 +3514,44 @@ function sheetPage(){main.innerHTML=`<section><h1>速查表</h1><label for="find
 const works=()=>UNITS.flatMap(u=>['h','r'].flatMap(k=>u[k].items.map((q,i)=>({u,k,q,i,a:String(get('a:'+qid(u,k,i),'')).trim(),f:get('f:'+qid(u,k,i))})))).filter(x=>x.q.k=='text'&&x.a);
 function workPage(){const W=works();main.innerHTML=`<section><h1>成果夾</h1><p>你寫過的報告、提案和回信都在這裡。挑分數高、自己也講得清楚的兩三份放進作品集就好，並且寫明是模擬資料。</p>${W.length?`<div class="row"><button class="go" id="all">複製全部</button><small id="wm" role="status"></small></div>`:`<p>還沒有作品。第一份會是第 1 站的預算建議。</p><a class="btn go" href="#u1">前往第 1 站</a>`}${W.map(x=>`<div class="q"><p>${esc(x.u[x.k].t)}</p><p class="dim">${esc(x.q.q)}</p><div class="paper" style="white-space:pre-wrap">${esc(x.a)}<br><br></div><p class="dim"><small>${x.f?`${verdict(x.f.score)[1]}，${x.f.score} 分`:'還沒送審'}，<a href="#${x.u.id}-${x.k}">回去修改</a></small></p></div>`).join('')}</section>`;
   $('#all')?.addEventListener('click',async()=>{try{if(!await copy(W.map(x=>`## ${x.u[x.k].t}\n\n題目：${x.q.q}\n\n${x.a}`).join('\n\n---\n\n')+'\n\n（以上使用虛構公司「島日家居」的模擬資料）'))throw 0;$('#wm').textContent='已複製。'}catch{$('#wm').textContent='沒有複製成功，請再按一次。'}})}
-function jobsPage(){main.innerHTML=`<section><h1>企業現在要什麼</h1><p>2026 年 12 月整理，只列我們讀過原文的職缺。數量不多，用來看方向，不能代表整個市場。有些已經停止招募，投之前請到 104 搜尋最新的。</p><h2>想走哪條路，先學哪幾站</h2><div class="scroll"><table><thead><tr><th>方向</th><th>平常做什麼</th><th>常見要求</th><th>先學這幾站</th></tr></thead><tbody>${NEED.map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3].split(' ').map(k=>`<a href="#${k}">${NO(BY[k])}. ${BY[k].s}</a>`).join('<br>')}</td></tr>`).join('')}</tbody></table></div><p>會用 AI 工具在一些職缺是加分，少數寫成必備。如果念資訊相關科系，測試、系統分析、資訊助理也可以投，第 10、14、15 站最用得上。</p></section>
+const MKT=[['會 SQL 的職缺，比會 Python 的多','1111 人力銀行 2026 年第 3 季：要求 SQL 的職缺 1,061 個，Python 786 個。兩個都比第 1 季多五成以上。','先學第 3、4 站，再學第 18、19 站。','https://udn.com/news/story/7269/9896169'],['軟體工程不再是閉著眼睛都有缺','104 說科技業的軟體工程類需求比去年少 5%，製程和品管的需求變強。','不要只準備「寫程式」一條路。','https://blog.104.com.tw/2026-fresh-graduate-job-search-trends/'],['AI 職缺多半是「用 AI」，不是「做 AI」','104：2026 年第 1 季有 6.7 萬個 AI 相關職缺歡迎新鮮人，62% 不限科系。','會用、會查錯、說得出省了多少時間。第 8 站。','https://blog.104.com.tw/2026-fresh-graduate-job-search-trends/'],['公司最在意的不是成績','yes123 調查（可複選）：學習意願 72.8%、抗壓性 71.7%、責任感 70%，專業技能 30.4%，學歷 15.6%。','用「做完的事」證明，不要只寫形容詞。','https://udn.com/news/story/7241/9881179'],['新鮮人起薪','104：全體新鮮人月薪中位數 3.6 萬元。','這是中間值，一半的人比它低。','https://blog.104.com.tw/2026-fresh-graduate-job-search-trends/']];
+const LESS=[['電腦審計、資安稽核','去別家公司檢查系統：誰有權限、改程式有沒有人核准、備份能不能還原。不是寫程式。','我們查到安永和勤業眾信都招過資管系的實習生。名字裡有「會計師」，容易以為跟自己無關。','忙季很忙，要跑客戶、寫很多紀錄。','u17 u15 u9','https://im.wp.mcu.edu.tw/14642-2/'],['製造業系統（MES、ERP）','讓工廠和公司的系統跑得動，也聽懂現場的人要什麼。','104 上 1 到 3 年經驗的 MES 工程師，月薪多在 4.2 萬到 6.1 萬。','有些要輪班或進工廠。新鮮人樣本不足，起薪沒有可靠數字。','u3 u15 u21','https://guide.104.com.tw/salary/job/2007002004?analyze=workexp&salary=monthly'],['企業自己的資訊部','航空、銀行、保險都有自己的資訊部，做內部系統。','找資訊工作時容易只想到軟體公司。這些實習有的給薪不錯，做得好會優先談正職。','系統比較舊，改東西的流程比較慢。','u3 u20 u21','https://im.mgt.ncu.edu.tw/homes/9587/post'],['公務員：資訊處理','政府機關的系統、採購和資安管理。','補習班整理的 2026 年高考資訊處理：777 人到考，錄取 174 人，約 22%。前幾年低很多，2021 年只有 1.7%。','要準備專業科目，和找實習搶時間。薪水上限比科技業低。','u15 u21','https://www.public.com.tw/exam-civilservice/kp-information-quota']];
+/* ---------- 接案試算：到府、到店的小案子 ---------- */
+const GIG=[['長輩手機到府教學','放大字體、清空間、傳照片、認詐騙訊息，教到對方自己會。','有業者公開收 2 小時 1,500 元，服務台北、新北、桃園。','政府也有免費的。教育部在全台設了 15 個樂齡數位場域，提供一對一教學。你賣的要是「到家裡來」和「慢慢教」，不是「會用手機」。','https://imgfamily.com/order/24','https://udn.com/news/story/6885/9665505'],['家裡和小公司的電腦設定','接網路、印表機、搬家後重新裝好、換電腦搬資料。','PRO360 整理：到府費約 300 到 1,000 元一次，安裝 Office 或防毒約 500 到 1,000 元一次。','會遇到真的壞掉的電腦。沒把握就不要拆，資料不見賠不起。','https://www.pro360.com.tw/price/computer_repair',''],['小店數位整理','Google 商家、菜單、Wi-Fi 和收款說明、排班表，一次弄好。','我們在 Tasker 看過一件「建立 Google 商家檔案」，預算 4,000 元，19 人提案。','店家很忙，常常改時間。Google 商家自己建是免費的，所以你賣的是「省他的時間」。','https://www.tasker.com.tw/cases?keyword=Google%E5%95%86%E5%AE%B6','']];
+const GCK={elder:['長輩手機',['先問：最常用手機做什麼？最困擾的是哪一件？','今天只選 3 件事，寫在紙上','動手前先說會改什麼，對方同意才改','字體和音量調到看得清楚、聽得到','清空間前先問，照片不替他決定','常用的 App 排到第一頁','家人的電話放進常用聯絡人','教他：陌生連結不點，要錢的先打電話問家人，或打 165','每件事都讓他自己做兩次，你不碰手機','留下大字說明單，寫清楚步驟','密碼都由本人輸入，你轉過頭去']],shop:['小店',['先問：現在哪一件事最花時間？','拍下現況：菜單、招牌、營業時間','Google 商家用店家自己的帳號建立，店家當擁有者','地址、電話、營業時間和現場核對一次','菜單做成一頁，用 3 支不同的手機打開看','收款方式寫清楚，QR code 請店家自己掃一次','排班表先用一週真的班表試填','檔案交給店家，不要只放在你的帳號','教會一個人，請他當場改一次營業時間','寫下：做了什麼、怎麼改、之後找誰']]};
+const GMSG=[['給親友的介紹','我最近在做到府的手機和電腦教學，一次 2 小時，一次學會 3 件事，會留大字說明單。\n前兩位免費，只請你們告訴我哪裡不好懂。\n不會碰銀行 App，也不會問密碼。\n身邊有人需要的話，再請你介紹給我。'],['第一次進小店','老闆好，我在幫附近的店整理 Google 上的資料。\n剛剛查到貴店的營業時間和門口寫的不一樣，想先跟您說一聲。\n如果您沒空改，我可以現場弄好，並且教您以後怎麼改。\n您先忙，這張是我的聯絡方式。\n\n（真的查到不一樣才這樣說。）'],['報價','您好，整理今天談的內容：\n要做的：（寫 3 件以內）\n不包含：（例如修電腦、代管帳號、拍照）\n費用：___ 元，含交通\n時間：___ 月 ___ 日，約 ___ 小時\n修改：7 天內小修改 1 次\n付款：做完當場確認後付款\n沒問題的話，請回覆「確認」。'],['對方臨時要加做','這個我可以做，不過不在今天講好的範圍裡。\n可以選：今天先把原本的做完，這個另外算 ___ 元；\n或是拿掉其中一件，改做這個，價錢不變。\n您想要哪一種？'],['這個我不會','這個我沒有把握，亂動可能會讓資料不見。\n建議找專門的維修店。今天這部分不收錢。']];
+const GSH=[['LINE 傳照片','打開 LINE\n點要傳的那個人\n點下面的照片圖案\n點你要傳的照片\n點箭頭，就傳出去了'],['LINE 字放大','打開 LINE\n點「主頁」\n點齒輪的圖案\n點「聊天」\n點「字體大小」\n選看得清楚的大小'],['看到奇怪的訊息怎麼辦','先不要點連結\n不要說出密碼和驗證碼\n有人要錢，先掛電話\n自己打給家人問一次\n還是不放心，打 165'],['連家裡的 Wi-Fi','打開「設定」\n點「Wi-Fi」\n點家裡的名字\n輸入密碼\n出現打勾，就好了'],['自己寫','第一步\n第二步\n第三步']];
+/* 做成一個可以印的檔案，字很大，一步一個號碼 */
+const gSheet=(t,L)=>`<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(t)}</title><style>@page{size:A4;margin:14mm}body{font:700 26pt/1.5 "Microsoft JhengHei","PingFang TC",sans-serif;color:#000;background:#fff;margin:0 auto;max-width:180mm;padding:12px}h1{font-size:34pt;line-height:1.3;border-bottom:4px solid #000;padding-bottom:8px;margin:0 0 16px}ol{padding-left:1.5em;margin:0}li{margin-bottom:12px}p{font-size:20pt;border-top:2px solid #000;margin-top:28px;padding-top:12px}</style><h1>${esc(t)}</h1><ol>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p>不會的時候，打給：＿＿＿＿＿＿＿＿</p></html>`;
+const GF=[['p','跟客人收多少（元）',1500],['h','現場幾小時',2],['t','來回交通幾小時',1.5],['b','準備和回訊息幾小時',.5],['x','車錢和材料（元）',100],['f','平台費（元）',0]],GT=[['_a','問過幾個人'],['_b','做完幾件'],['_c','付錢的陌生客人']];
+function gigPage(){let C={};try{C=JSON.parse(get('a:gig.c','{}'))||{}}catch{}
+  const ini=(k,d)=>typeof C[k]=='string'?C[k]:String(d),ck=k=>String(get('a:gig.k'+k,'')).split(',').filter(Boolean).map(Number),box=(a,w)=>a.map(x=>`<label style="flex:1 1 ${w}px">${x[1]}<input type="number" inputmode="decimal" min="0" step="any" data-gc="${x[0]}" value="${esc(ini(x[0],x[2]??0))}" style="display:block;max-width:none;margin-top:4px"></label>`).join('');
+  main.innerHTML=`<section><h1>接案試算</h1><p class="big">不一定要正職。先用小案子，確認有沒有人願意付錢。</p><div class="row">${[['g-calc','算真正時薪'],['g-kind','三種小案子'],['g-ck','到府檢查表'],['g-sh','大字說明單'],['g-msg','訊息範本'],['g-try','兩週試賣'],['g-safe','安全和稅']].map(x=>`<button data-go="${x[0]}">${x[1]}</button>`).join('')}</div>
+  <h2 id="g-calc" style="margin-top:44px">1. 算真正時薪</h2><p>新手最常忘記算交通和回訊息的時間。改數字，下面會馬上重算。</p><div class="row" style="align-items:flex-end">${box(GF,200)}</div><div id="g-out" class="ans" role="status" style="margin-top:16px"></div>
+  <h2 id="g-kind" style="margin-top:44px">2. 三種小案子</h2><p>價格是 2026 年 12 月查到的公開價，不代表你第一次就能收到。每一種都先看缺點。</p>${GIG.map(x=>`<details class="q"><summary><b>${x[0]}</b></summary><p>${x[1]}</p><p><b>查到的價格：</b>${x[2]}</p><p><b>缺點：</b>${x[3]}</p><p class="dim"><small><a href="${x[4]}" target="_blank" rel="noopener noreferrer">價格來源</a>${x[5]?`、<a href="${x[5]}" target="_blank" rel="noopener noreferrer">免費服務的報導</a>`:''}</small></p></details>`).join('')}
+  <h2 id="g-ck" style="margin-top:44px">3. 到府檢查表</h2><p>帶手機去，做完一項勾一項。做下一位之前按「清空」。</p>${Object.entries(GCK).map(([k,[t,L]])=>`<details class="q" data-gk="${k}"><summary><b>${t}</b>　<span class="dim" data-gn></span></summary>${L.map((x,i)=>`<label class="opt"><input type="checkbox" data-gi="${i}" ${ck(k).includes(i)?'checked':''}><span>${x}</span></label>`).join('')}<div class="row" style="margin-top:8px"><button data-gx>清空，做下一位</button></div></details>`).join('')}
+  <h2 id="g-sh" style="margin-top:44px">4. 大字說明單</h2><p>選一張，改成客人手機上真的看到的字。每支手機不一樣，<b>先照著做一次，再印出來</b>。</p><div class="row"><label>選一張 <select id="gs-k">${GSH.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('')}</select></label></div><label for="gs-t" style="display:block;margin-top:12px">標題</label><input id="gs-t" maxlength="30" style="margin:4px 0 12px"><label for="gs-b">步驟，一行一步</label><textarea id="gs-b" rows="6" maxlength="600" style="min-height:0;margin:4px 0 12px"></textarea><div class="paper" id="gs-p" style="font-size:1.5em;line-height:1.5;overflow-wrap:anywhere"></div><div class="row"><button class="go" id="gs-d">下載來列印</button><button id="gs-c">複製文字</button><small class="dim" id="gs-m" role="status"></small></div><p class="dim"><small>下載後打開檔案，再按列印。家人的電話用手寫，不要存在這裡。</small></p>
+  <h2 id="g-msg" style="margin-top:44px">5. 訊息範本</h2><p>改成你自己的話再送出。說的每一件事都要是真的。</p>${GMSG.map((x,i)=>`<details class="q"><summary><b>${x[0]}</b></summary><div class="paper" style="white-space:pre-wrap;padding-bottom:18px">${esc(x[1])}</div><div class="row"><button data-gm="${i}">複製</button><small class="dim" role="status"></small></div></details>`).join('')}
+  <h2 id="g-try" style="margin-top:44px">6. 兩週試賣</h2><ol><li>前兩位免費，記下花多久、卡在哪裡。</li><li>第三位開始收錢，用上面的試算決定價格。</li><li>兩週後看數字，不要看感覺。</li></ol><div class="row" style="align-items:flex-end">${box(GT,160)}</div><div id="g-ver" class="ans" role="status" style="margin-top:16px"></div>
+  <h2 id="g-safe" style="margin-top:44px">7. 安全和稅</h2><ul><li>密碼、驗證碼、銀行 App，一律由客人自己操作。你不代管帳號。</li><li>第一次去陌生人家，先把地址告訴家人。長輩的案子，請他的家人也在場。</li><li>先付保證金才給案子、叫你代收錢或代領包裹，都不要接。懷疑是詐騙，打 165。</li><li>不幫店家買評論或寫假評論，那違反 Google 的規定。</li><li>接案收入也要報稅。公司一次付你 20,000 元以上的接案費，通常會先扣 2.11% 補充保費（<a href="https://www.mirro.com.tw/resources/part-time-income-nhi/" target="_blank" rel="noopener noreferrer">整理說明</a>）。規定會變，收款前再查健保署和國稅局。</li></ul><p>想接更大的案子，先學<a href="#u12">第 ${NO(BY.u12)} 站：${BY.u12.s}</a>。那裡教怎麼問清楚、報價、寫合約。</p></section>`;
+  const draw=()=>{const g=k=>{const v=Number($(`[data-gc="${k}"]`).value);return isFinite(v)?Math.min(Math.max(v,0),1e6):0},N=x=>NUM.format(Math.round(x*100)/100),net=g('p')-g('x')-g('f'),hr=g('h')+g('t')+g('b'),r=hr?net/hr:0,W=205,need=Math.ceil((W*hr+g('x')+g('f'))/50)*50,a=g('_a'),c=g('_c');
+    $('#g-out').innerHTML=!hr?'<p>先填時間。</p>':`<p>實際拿到 <b>${N(net)}</b> 元，總共花 <b>${N(hr)}</b> 小時。</p><p class="big">真正時薪約 <b>${N(Math.round(r))}</b> 元</p><p>${r<W?`比 2027 年最低時薪 205 元還低。至少要收 <b>${N(need)}</b> 元，或找近一點的客人。`:`不低於 2027 年最低時薪 205 元。${g('t')>g('h')?'但是交通比做事還久，先找近的客人。':''}`}</p>`;
+    $('#g-ver').innerHTML=`<p>${c>=2?'<b>可以繼續。</b>有兩位陌生人願意付錢。下一步：漲一點價，再找三位。':c>=1?'<b>還差一位。</b>一位可能是運氣。請這位客人介紹朋友。':a>=10?'<b>先停下來改。</b>問了十個人，還沒有陌生人付錢。換一種服務，或換一群客人，不要只降價。':a?`<b>還太早。</b>先問滿 10 個人，還差 ${10-Math.floor(a)} 個。`:'<b>還沒開始。</b>今天先傳訊息給兩位親友。'}</p><p class="dim"><small>2 位和 10 位是我們訂的判斷標準，不是市場統計。</small></p>`;
+    $$('[data-gk]').forEach(d=>$('[data-gn]',d).textContent=`${$$('input:checked',d).length} / ${GCK[d.dataset.gk][1].length}`)};
+  const sv=d=>put('a:gig.k'+d.dataset.gk,$$('input:checked',d).map(x=>x.dataset.gi).join(','));
+  $$('[data-gc]').forEach(e=>e.addEventListener('input',()=>{const o={};$$('[data-gc]').forEach(x=>o[x.dataset.gc]=x.value.slice(0,12));put('a:gig.c',JSON.stringify(o));draw()}));
+  $$('[data-gk]').forEach(d=>{d.addEventListener('change',()=>{sv(d);draw()});$('[data-gx]',d).onclick=()=>{$$('input',d).forEach(x=>x.checked=false);sv(d);draw()}});
+  $$('[data-gm]').forEach(b=>b.onclick=async()=>{b.nextElementSibling.textContent=await copy(GMSG[b.dataset.gm][1])?'已複製。':'沒有複製成功，請再按一次。'});
+  const st=$('#gs-t'),sb=$('#gs-b'),sk=$('#gs-k'),SL=()=>sb.value.split('\n').map(x=>x.trim()).filter(Boolean),sd=()=>{const L=SL();$('#gs-p').innerHTML=`<p><b>${esc(st.value.trim()||'還沒有標題')}</b></p><ol>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`},pick=i=>{st.value=GSH[i][0]=='自己寫'?'':GSH[i][0];sb.value=GSH[i][1]};
+  let old=null;try{old=JSON.parse(get('a:gig.s','null'))}catch{}
+  if(Array.isArray(old)&&GSH[old[0]]){sk.value=old[0];st.value=String(old[1]??'');sb.value=String(old[2]??'')}else pick(0);sd();
+  const keep=()=>{put('a:gig.s',JSON.stringify([+sk.value,st.value,sb.value]));sd();$('#gs-m').textContent=''};
+  let from=sk.value;const mine=()=>{const g=GSH[from];return sb.value.trim()&&sb.value!=g[1]};
+  sk.onchange=()=>{if(mine()&&sk.dataset.w!=sk.value){sk.dataset.w=sk.value;const want=sk.value;sk.value=from;$('#gs-m').textContent='換一張會蓋掉你改的步驟。要換的話，再選一次。';sk.dataset.w=want;return}delete sk.dataset.w;from=sk.value;pick(+from);keep()};
+  st.oninput=sb.oninput=keep;const okS=()=>st.value.trim()&&SL().length||($('#gs-m').textContent='先寫標題和至少一個步驟。',0);
+  $('#gs-c').onclick=async()=>{if(okS())$('#gs-m').textContent=await copy(st.value.trim()+'\n'+SL().map((x,i)=>`${i+1}. ${x}`).join('\n'))?'已複製，可以貼到 LINE。':'沒有複製成功，請再按一次。'};
+  $('#gs-d').onclick=async()=>{if(!okS())return;try{await save('說明單_'+st.value.trim().replace(/[\\/:*?"<>|]/g,'')+'.html',gSheet(st.value.trim(),SL()),'text/html');$('#gs-m').textContent='已交給瀏覽器下載。'}catch{$('#gs-m').textContent='沒有下載，可以改用「複製文字」。'}};draw()}
+function jobsPage(){main.innerHTML=`<section><h1>企業現在要什麼</h1><p>2026 年 12 月整理，只列我們讀過原文的職缺。數量不多，用來看方向，不能代表整個市場。有些已經停止招募，投之前請到 104 搜尋最新的。</p><h2>市場現在長怎樣</h2>${MKT.map(x=>`<div class="q"><p><b>${x[0]}</b></p><p>${x[1]}</p><p><b>對你的意思：</b>${x[2]}</p><p class="dim"><small><a href="${x[3]}" target="_blank" rel="noopener noreferrer">看原文</a></small></p></div>`).join('')}<h2>比較少人談的路</h2><p>「少人談」是我們的判斷，不是調查結果。每一條都有缺點，先看缺點再決定。</p>${LESS.map(x=>`<details class="q"><summary><b>${x[0]}</b></summary><p>${x[1]}</p><p><b>為什麼值得看：</b>${x[2]}</p><p><b>缺點：</b>${x[3]}</p><p><b>先學：</b>${x[4].split(' ').map(k=>`<a href="#${k}">第 ${NO(BY[k])} 站 ${BY[k].s}</a>`).join('、')}</p><p class="dim"><small><a href="${x[5]}" target="_blank" rel="noopener noreferrer">資料來源</a></small></p></details>`).join('')}<h3>怎麼選，不靠猜</h3><ol><li>選兩條路，各找 5 個職缺，把重複出現的條件圈起來。</li><li>兩條路都要的技能先學。通常是 SQL、Excel 和把事情說清楚。</li><li>每條路用兩個週末做一件小作品。做的時候會不會煩，比想像準。</li><li>找一位做這行的人，問：「你昨天上班做了哪些事？」</li></ol><p>不想只等正職？<a href="#gig">到「接案試算」看小案子怎麼開始</a>。</p><h2>想走哪條路，先學哪幾站</h2><div class="scroll"><table><thead><tr><th>方向</th><th>平常做什麼</th><th>常見要求</th><th>先學這幾站</th></tr></thead><tbody>${NEED.map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3].split(' ').map(k=>`<a href="#${k}">${NO(BY[k])}. ${BY[k].s}</a>`).join('<br>')}</td></tr>`).join('')}</tbody></table></div><p>會用 AI 工具在一些職缺是加分，少數寫成必備。如果念資訊相關科系，測試、系統分析、資訊助理也可以投，第 10、14、15 站最用得上。</p></section>
   <section><h2>職缺原文寫了什麼</h2>${JOBS.map(x=>`<div class="q"><p>${x[4]?`<a href="${x[4]}">${x[0]}</a>`:x[0]}</p><p>${x[2]}</p><p class="dim"><small>${x[3]}。${x[1]}。</small></p></div>`).join('')}</section>
   <section><h2>看到新職缺時，自己這樣拆</h2><ol><li>複製「必備」和「加分」條件，圈出工具名稱和動詞。</li><li>每一條寫下：我有什麼作品能證明？對應哪一站？</li><li>必備條件有六成能證明就投，不用等到全部符合。</li><li>履歷第一個作品，換成最符合這個職缺的那一個。</li></ol><p><a class="btn go" href="#apply">開始準備投實習</a></p></section>`}
 
@@ -3301,11 +3669,11 @@ const home2=q=>q.kind=='drill'?'drill-'+q.st:q.kind;
 function render(keep){const h=location.hash.slice(1)||'home',m=h.match(/^(u\d+)(?:-([phr]|\d+))?$/),u=m&&BY[m[1]],moved=h!=last;let y=0;
   if(moved){last=h;if(trail.length)trail.at(-1).y=scrollY;if(trail.at(-2)?.h==h){trail.pop();y=trail.at(-1).y}else trail.push({h,y:0})}
   $('#back').hidden=h=='home'&&trail.length<2;
-  const G=/^(practice|test|redo|drill.*|sql|code)$/.test(h)?'practice':u||h=='home'?'home':/^(skill|exam-)/.test(h)?'skill':h.startsWith('review')?'review':/^(start|guide|data)$/.test(h)?'more':h=='apply'?'jobs':h,N=[['home','路線'],['practice','練習'],['review','複習'],['skill','我的實力'],['terms','名詞'],['sheet','速查表'],['jobs','職缺'],['work','成果夾'],['more','更多']],A=(k,t,g)=>`<a href="#${k}" ${k==g?'aria-current="page"':''}>${t}</a>`;
+  const G=/^(practice|test|redo|drill.*|sql|code)$/.test(h)?'practice':u||h=='home'?'home':/^(skill|exam-)/.test(h)?'skill':h.startsWith('review')?'review':/^(start|guide|data)$/.test(h)?'more':/^(apply|gig)$/.test(h)?'jobs':h,N=[['home','路線'],['practice','練習'],['review','複習'],['skill','我的實力'],['terms','名詞'],['sheet','速查表'],['jobs','職缺'],['work','成果夾'],['more','更多']],A=(k,t,g)=>`<a href="#${k}" ${k==g?'aria-current="page"':''}>${t}</a>`;
   $('#nav').innerHTML=N.map(([k,t])=>A(k,t,G)).join('');$('#tabs').innerHTML=N.filter(x=>/home|practice|review|skill|more/.test(x[0])).map(([k,t])=>A(k,t,/start|jobs|work|sheet|terms/.test(G)?'more':G)).join('');
   if(XP?.sub&&h!='exam-'+XP.id)XP=null;if(QP?.sub&&h!=home2(QP))QP=null;if(h!='review-cards')FC=null;CUR=null;
   main.className=/^(skill|jobs)$/.test(h)&&!y&&moved?'lazy':'';
-  try{if(h.startsWith('exam-'))examPage(h.slice(5));else if(u)unit(u,u[m[2]]&&/[phr]/.test(m[2])?m[2]:'');else if(h.startsWith('review'))reviewPage(h.slice(7));else if(h.startsWith('drill'))sitting('drill',h.slice(6));else({start:startPage,skill:skillPage,'skill-exam':skillPage,practice:practicePage,test:()=>sitting('test'),redo:()=>sitting('redo'),sql:sqlPage,code:codePage,sheet:sheetPage,jobs:jobsPage,work:workPage,terms:termsPage,more:morePage,guide:guidePage,data:dataPage,apply:applyPage}[h]||home)();}catch(e){console.error(e);main.innerHTML='<section class="nar"><h1>這一頁打不開</h1><p>你的進度還在。先重新整理一次；還是不行，就到「備份和重置」下載備份。</p><div class="row"><button class="go" id="rl">重新整理</button><a class="btn" href="#home">回首頁</a><a class="btn" href="#data">備份和重置</a></div></section>';$('#rl').onclick=()=>location.reload()}
+  try{if(h.startsWith('exam-'))examPage(h.slice(5));else if(u)unit(u,u[m[2]]&&/[phr]/.test(m[2])?m[2]:'');else if(h.startsWith('review'))reviewPage(h.slice(7));else if(h.startsWith('drill'))sitting('drill',h.slice(6));else({start:startPage,skill:skillPage,'skill-exam':skillPage,practice:practicePage,test:()=>sitting('test'),redo:()=>sitting('redo'),sql:sqlPage,code:codePage,sheet:sheetPage,jobs:jobsPage,gig:gigPage,work:workPage,terms:termsPage,more:morePage,guide:guidePage,data:dataPage,apply:applyPage}[h]||home)();}catch(e){console.error(e);main.innerHTML='<section class="nar"><h1>這一頁打不開</h1><p>你的進度還在。先重新整理一次；還是不行，就到「備份和重置」下載備份。</p><div class="row"><button class="go" id="rl">重新整理</button><a class="btn" href="#home">回首頁</a><a class="btn" href="#data">備份和重置</a></div></section>';$('#rl').onclick=()=>location.reload()}
   if(u&&m[2]=='r'&&root.classList.contains('mob')&&!PHONEOK.includes(u.id))$$('#main h2').find(x=>!x.closest('.band'))?.insertAdjacentHTML('beforebegin','<p class="no">這個任務要用電腦做，手機不好操作。可以先在手機看步驟，再到電腦打開。</p>');
   closeTerm();mark1();fit();if(h=='sql'||CUR&&needDB(CUR.items))getDB().catch(()=>{});
   pending(h);const at=u&&/^\d+$/.test(m[2]||'')?$('#l-'+m[2]):h=='skill-exam'?$('#exams'):null,go=()=>{if(y)scrollTo(0,y);else if(at)at.scrollIntoView()};
