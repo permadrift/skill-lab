@@ -2998,6 +2998,1075 @@ u20:[['怎麼改資料又不動到原本的？','用 ... 倒出來做一份新�
 u21:[['狀態為什麼用 enum，不用文字？','打錯字時不能執行，馬上會發現。'],['DNS 做什麼？','把網址換成 IP 位址，像電話簿。'],['伺服器出錯，先看什麼？','紀錄檔。用 tail 看最後幾行，用 grep 找 ERROR。']],
 u17:[['電腦審計常查哪三件事？','帳號權限、程式變更、備份能不能還原。'],['稽核發現用哪四句寫？','應該怎樣、實際怎樣、有什麼風險、建議怎麼改。']]
 }))KEYS[k].push(...v);
+</script><script>/* C# 入門教材。=== 後面是 JSON，tests/CSharp範例.py 會真的編譯執行 */
+const CSD=
+{
+"L": [
+{
+"t": "寫出第一行，讓它跑起來",
+"w": "先學會執行。之後每一課都用同一個方法練。",
+"p": [
+"C# 唸作「C sharp」，是微軟做的程式語言。<b>.NET</b> 唸作「dot net」，是讓 C# 跑起來的環境，裡面有很多現成功能。公司說「會 .NET」，通常就是指會寫 C#。",
+"和 Python 最大的不同：C# 會先把整份程式檢查一遍，叫做<b>編譯</b>。有一個地方寫錯，整份都不會執行。好處是很多錯誤，在交出去之前就會被抓到。",
+"每份程式都有一個固定的外殼。先不用背，記得<b>自己的程式寫在 Main 的大括號裡面</b>就好。"
+],
+"py": "print(\"你好，島日家居\")",
+"cs": "Console.WriteLine(\"你好，島日家居\");",
+"code": "using System;\n\npublic class Program\n{\n    public static void Main()\n    {\n        Console.WriteLine(\"你好，島日家居\");\n        Console.WriteLine(3 + 4);\n    }\n}",
+"out": "你好，島日家居\n7",
+"li": [
+[
+"using System;",
+"借用 System 這包現成功能，Console 就在裡面。"
+],
+[
+"public class Program",
+"一個叫 Program 的類別，把程式裝起來。第 6 課會教。"
+],
+[
+"public static void Main()",
+"程式的起點。電腦從這裡開始做。"
+],
+[
+"Console.WriteLine(…);",
+"印出一行。W 和 L 要大寫，最後要有分號。"
+]
+],
+"bug": [
+[
+"; expected",
+"少了分號。看它指的那一行，或上一行的最後面。"
+],
+[
+"The name 'console' does not exist",
+"大小寫錯了。C# 的 Console 和 console 是兩個不同的字。"
+]
+],
+"do": "改成印出三行：你的暱稱、你想學的技能，還有 12 乘以 30 的結果。乘號是 *，結果讓電腦算。",
+"ans": "using System;\n\npublic class Program\n{\n    public static void Main()\n    {\n        Console.WriteLine(\"阿島\");\n        Console.WriteLine(\"C#\");\n        Console.WriteLine(12 * 30);\n    }\n}",
+"aout": "阿島\nC#\n360",
+"q": [
+{
+"q": "會印出什麼？",
+"o": [
+"5 + 2",
+"7",
+"52",
+"不能執行"
+],
+"a": 0,
+"e": "有雙引號就是文字，照原樣印出來。沒有雙引號才會計算。",
+"c": "Console.WriteLine(\"5 + 2\");",
+"k": "run"
+},
+{
+"q": "C# 程式從哪裡開始執行？",
+"o": [
+"檔案的第一行",
+"Main 的大括號裡",
+"最後一個方法",
+"using 那一行"
+],
+"a": 1,
+"e": "電腦會先找 Main，從裡面第一行往下做。",
+"c": "",
+"k": ""
+},
+{
+"q": "程式有 50 行，只有最後一行寫錯，會怎樣？",
+"o": [
+"前 49 行照常執行",
+"只跳過最後一行",
+"整份都不會執行",
+"會自動修好"
+],
+"a": 2,
+"e": "C# 要先編譯。有一個編譯錯誤，整份就不會執行。Python 則常常是跑到錯的那一行才停。",
+"c": "",
+"k": ""
+},
+{
+"q": "這一行錯在哪裡？",
+"o": [
+"少了分號",
+"少了雙引號",
+"數字不能印",
+"writeline 的大小寫不對"
+],
+"a": 3,
+"e": "要寫成 WriteLine。C# 會分大小寫。",
+"c": "Console.writeline(10);",
+"k": "CS0117"
+}
+]
+},
+{
+"t": "變數要先說好裝什麼",
+"w": "算錢算錯最嚴重。這一課的兩個陷阱，面試也常問。",
+"p": [
+"<b>變數</b>是有名字的盒子，用來放資料。Python 直接放就好；C# 要先說盒子裝哪一種資料，這叫<b>型別</b>。",
+"先認四種：<code>int</code> 整數、<code>decimal</code> 錢、<code>string</code> 文字、<code>bool</code> 對或錯（true、false）。",
+"<b>陷阱一：整數除以整數，小數會直接不見。</b>7 / 2 會得到 3。要小數，就讓其中一個是 decimal。",
+"<b>陷阱二：錢用 decimal，不要用 double。</b>double 算得快，但有些小數會有很小的誤差。數字後面加 m，代表這是 decimal，例如 <code>19.9m</code>。",
+"也會看到 <code>var</code>。意思是讓電腦看右邊，自己判斷型別。型別一樣是固定的，之後不能換成別種。"
+],
+"py": "price = 1200\nname = \"床單\"\nprint(f\"{name}：{price} 元\")",
+"cs": "int price = 1200;\nstring name = \"床單\";\nConsole.WriteLine($\"{name}：{price} 元\");",
+"code": "using System;\n\npublic class Program\n{\n    public static void Main()\n    {\n        string name = \"床單\";\n        int qty = 3;\n        decimal price = 399.5m;\n        decimal total = price * qty;\n        bool freeShip = total >= 1000;\n\n        Console.WriteLine($\"{name} 共 {total} 元\");\n        Console.WriteLine($\"免運：{freeShip}\");\n        Console.WriteLine(7 / 2);\n        Console.WriteLine(7 / 2m);\n    }\n}",
+"out": "床單 共 1198.5 元\n免運：True\n3\n3.5",
+"li": [
+[
+"int qty = 3;",
+"做一個裝整數的盒子，叫 qty，放進 3。"
+],
+[
+"399.5m",
+"m 代表 decimal。少了 m 就會報錯。"
+],
+[
+"total >= 1000",
+"問一個問題，答案是 true 或 false。"
+],
+[
+"$\"{name} 共 {total} 元\"",
+"前面有 $，大括號裡的變數就會換成內容。"
+]
+],
+"bug": [
+[
+"Cannot implicitly convert type 'string' to 'int'",
+"盒子和內容不合。例如把有引號的 \"12\" 放進 int。"
+],
+[
+"Use of unassigned local variable",
+"盒子還沒放東西就拿來用。先給它一個值。"
+]
+],
+"do": "成本 250 元、售價 399 元，用變數算出毛利率，印出來。毛利率是（售價減成本）除以售價，結果應該接近 0.373。",
+"ans": "using System;\n\npublic class Program\n{\n    public static void Main()\n    {\n        decimal cost = 250m;\n        decimal price = 399m;\n        decimal margin = (price - cost) / price;\n        Console.WriteLine(Math.Round(margin, 3));\n    }\n}",
+"aout": "0.373",
+"q": [
+{
+"q": "會印出什麼？",
+"o": [
+"2.5",
+"2",
+"3",
+"不能執行"
+],
+"a": 1,
+"e": "兩邊都是整數，小數直接去掉，不是四捨五入。",
+"c": "Console.WriteLine(5 / 2);",
+"k": "run"
+},
+{
+"q": "要存一件商品的售價 299.9 元，哪一個最合適？",
+"o": [
+"int price = 299.9;",
+"string price = \"299.9\";",
+"decimal price = 299.9m;",
+"bool price = 299.9;"
+],
+"a": 2,
+"e": "錢用 decimal，數字後面加 m。int 放不下小數，string 不能拿來計算。",
+"c": "",
+"k": ""
+},
+{
+"q": "這段程式會怎樣？",
+"o": [
+"不能執行，因為文字放不進 int",
+"會變成 12",
+"會變成 \"12\"",
+"會變成 0"
+],
+"a": 0,
+"e": "\"12\" 有引號，是文字。要先轉換，第 8 課會教。",
+"c": "int n = \"12\";\nConsole.WriteLine(n);",
+"k": "CS0029"
+},
+{
+"q": "會印出什麼？",
+"o": [
+"{city} 3 筆",
+"city 3 筆",
+"$台北 3 筆",
+"台北 3 筆"
+],
+"a": 3,
+"e": "有 $，大括號裡的變數會換成內容。",
+"c": "string city = \"台北\";\nint n = 3;\nConsole.WriteLine($\"{city} {n} 筆\");",
+"k": "run"
+}
+]
+},
+{
+"t": "判斷和重複",
+"w": "報表、檢查資料、算運費，都是「如果」加上「每一筆都做一次」。",
+"p": [
+"<b>if</b> 是「如果」。條件放在小括號，要做的事放在大括號。Python 靠縮排，C# 靠大括號。",
+"<b>foreach</b> 是「每一個都做一次」，用在一串資料。<b>for</b> 是「照次數做」，寫法是：從哪裡開始；還要不要繼續；每次加多少。",
+"一個 <code>=</code> 是放進去，兩個 <code>==</code> 是問一不一樣。「而且」寫 <code>&amp;&amp;</code>，「或者」寫 <code>||</code>。"
+],
+"py": "for a in [1200, 300]:\n    if a >= 1000:\n        print(\"免運\")\n    else:\n        print(\"運費 80\")",
+"cs": "foreach (int a in new[] { 1200, 300 })\n{\n    if (a >= 1000)\n    {\n        Console.WriteLine(\"免運\");\n    }\n    else\n    {\n        Console.WriteLine(\"運費 80\");\n    }\n}",
+"code": "using System;\n\npublic class Program\n{\n    public static void Main()\n    {\n        int[] amounts = { 1200, 300, 2500 };\n        int total = 0;\n\n        foreach (int a in amounts)\n        {\n            int fee = 80;\n            if (a >= 1000)\n            {\n                fee = 0;\n            }\n            total = total + a + fee;\n            Console.WriteLine($\"{a} 元，運費 {fee}\");\n        }\n\n        Console.WriteLine($\"總共 {total}\");\n\n        for (int i = 1; i <= 3; i++)\n        {\n            Console.WriteLine($\"第 {i} 次\");\n        }\n    }\n}",
+"out": "1200 元，運費 0\n300 元，運費 80\n2500 元，運費 0\n總共 4080\n第 1 次\n第 2 次\n第 3 次",
+"li": [
+[
+"int[] amounts = { … };",
+"一串整數，叫做陣列。數量固定，不能再加。"
+],
+[
+"foreach (int a in amounts)",
+"每次拿一個出來，暫時叫它 a。"
+],
+[
+"total = total + a + fee;",
+"把原本的 total 加上這一筆，再放回去。"
+],
+[
+"i++",
+"i 加 1。"
+]
+],
+"bug": [
+[
+"Cannot implicitly convert type 'int' to 'bool'",
+"if 裡面只寫了一個 =。要比較，用 ==。"
+],
+[
+"The name 'fee' does not exist in the current context",
+"變數在大括號裡做的，出了大括號就不見了。要在外面用，就在外面先做。"
+]
+],
+"do": "有五筆訂單金額：500、1500、800、2200、999。算出超過 1000 元的有幾筆，印出來。",
+"ans": "using System;\n\npublic class Program\n{\n    public static void Main()\n    {\n        int[] amounts = { 500, 1500, 800, 2200, 999 };\n        int count = 0;\n        foreach (int a in amounts)\n        {\n            if (a > 1000)\n            {\n                count++;\n            }\n        }\n        Console.WriteLine(count);\n    }\n}",
+"aout": "2",
+"q": [
+{
+"q": "會印出什麼？",
+"o": [
+"6",
+"4",
+"3",
+"10"
+],
+"a": 0,
+"e": "i 是 1、2、3，加起來 1 + 2 + 3 = 6。",
+"c": "int s = 0;\nfor (int i = 1; i <= 3; i++)\n{\n    s = s + i;\n}\nConsole.WriteLine(s);",
+"k": "run"
+},
+{
+"q": "這段會印幾次「好」？",
+"o": [
+"2 次",
+"3 次",
+"4 次",
+"0 次"
+],
+"a": 1,
+"e": "i 從 0 開始，是 0、1、2，共三次。到 3 就停。",
+"c": "for (int i = 0; i < 3; i++)\n{\n    Console.WriteLine(\"好\");\n}",
+"k": ""
+},
+{
+"q": "會員而且滿 500 元才打折，條件怎麼寫？",
+"o": [
+"if (member || total >= 500)",
+"if (member = total >= 500)",
+"if (member && total >= 500)",
+"if (member, total >= 500)"
+],
+"a": 2,
+"e": "「而且」是 &&，兩個都要成立。|| 是「或者」，只要一個成立。",
+"c": "",
+"k": ""
+},
+{
+"q": "這段程式為什麼不能執行？",
+"o": [
+"if 不能比較數字",
+"少了 else",
+"a 不能是 5",
+"比較要用兩個等號"
+],
+"a": 3,
+"e": "a = 5 是把 5 放進去。問「是不是 5」，要寫 a == 5。",
+"c": "int a = 3;\nif (a = 5)\n{\n    Console.WriteLine(\"是\");\n}",
+"k": "CS0029"
+}
+]
+},
+{
+"t": "一串資料，和用名字查資料",
+"w": "從資料庫拿回來的訂單，通常就放在 List 裡。",
+"p": [
+"<b>List</b> 是可以一直加的清單，像 Python 的 list。尖括號裡寫它裝什麼：<code>List&lt;int&gt;</code> 只能裝整數。",
+"<b>Dictionary</b> 是對照表，用名字查資料，像 Python 的 dict。<code>Dictionary&lt;string, int&gt;</code> 代表用文字查到整數。",
+"編號<b>從 0 開始</b>。有三筆資料時，編號是 0、1、2，拿第 3 號就會出錯。數量用 <code>.Count</code>。"
+],
+"py": "stock = {\"床單\": 5}\nstock[\"枕頭\"] = 8\nif \"床單\" in stock:\n    print(stock[\"床單\"])",
+"cs": "var stock = new Dictionary<string, int>();\nstock[\"床單\"] = 5;\nstock[\"枕頭\"] = 8;\nif (stock.ContainsKey(\"床單\"))\n{\n    Console.WriteLine(stock[\"床單\"]);\n}",
+"code": "using System;\nusing System.Collections.Generic;\n\npublic class Program\n{\n    public static void Main()\n    {\n        var cities = new List<string> { \"台北\", \"台中\", \"台北\" };\n        cities.Add(\"高雄\");\n        Console.WriteLine(cities.Count);\n        Console.WriteLine(cities[0]);\n\n        var counts = new Dictionary<string, int>();\n        foreach (string c in cities)\n        {\n            if (!counts.ContainsKey(c))\n            {\n                counts[c] = 0;\n            }\n            counts[c]++;\n        }\n\n        foreach (var pair in counts)\n        {\n            Console.WriteLine($\"{pair.Key}：{pair.Value} 筆\");\n        }\n    }\n}",
+"out": "4\n台北\n台北：2 筆\n台中：1 筆\n高雄：1 筆",
+"li": [
+[
+"using System.Collections.Generic;",
+"List 和 Dictionary 放在這包功能裡。"
+],
+[
+"cities.Add(\"高雄\");",
+"加到清單最後面。"
+],
+[
+"!counts.ContainsKey(c)",
+"驚嘆號是「不是」。整句是：表裡還沒有這個城市。"
+],
+[
+"pair.Key、pair.Value",
+"Key 是名字，Value 是查到的內容。"
+]
+],
+"bug": [
+[
+"Index was out of range",
+"編號超過了。有 3 筆時，最後一筆是編號 2。"
+],
+[
+"The given key was not present in the dictionary",
+"表裡沒有這個名字。先用 ContainsKey 檢查。"
+]
+],
+"do": "做一張庫存表：床單 5、枕頭 0、棉被 12。印出庫存是 0 的商品名稱。",
+"ans": "using System;\nusing System.Collections.Generic;\n\npublic class Program\n{\n    public static void Main()\n    {\n        var stock = new Dictionary<string, int>();\n        stock[\"床單\"] = 5;\n        stock[\"枕頭\"] = 0;\n        stock[\"棉被\"] = 12;\n        foreach (var pair in stock)\n        {\n            if (pair.Value == 0)\n            {\n                Console.WriteLine(pair.Key);\n            }\n        }\n    }\n}",
+"aout": "枕頭",
+"q": [
+{
+"q": "會印出什麼？",
+"o": [
+"10",
+"20",
+"30",
+"會出錯"
+],
+"a": 1,
+"e": "編號從 0 開始，1 號是第二個。",
+"c": "var a = new List<int> { 10, 20, 30 };\nConsole.WriteLine(a[1]);",
+"k": "run"
+},
+{
+"q": "List 裡有 3 筆，拿 a[3] 會怎樣？",
+"o": [
+"拿到第三筆",
+"拿到 0",
+"執行時出錯",
+"自動多加一筆"
+],
+"a": 2,
+"e": "編號只有 0、1、2。這種錯編譯抓不到，執行到那一行才會停。",
+"c": "",
+"k": ""
+},
+{
+"q": "要用商品編號快速查到價格，用哪一種？",
+"o": [
+"Dictionary",
+"List",
+"int",
+"bool"
+],
+"a": 0,
+"e": "Dictionary 就是拿名字或編號去查內容。",
+"c": "",
+"k": ""
+},
+{
+"q": "這段程式為什麼不能執行？",
+"o": [
+"List 是空的",
+"Add 要小寫",
+"少了 Count",
+"這個清單只能裝整數"
+],
+"a": 3,
+"e": "List<int> 只收整數，\"300\" 是文字。編譯就會擋下來。",
+"c": "var a = new List<int>();\na.Add(\"300\");",
+"k": "CS1503"
+}
+]
+},
+{
+"t": "把一段程式變成可以重複用的工具",
+"w": "同一段算運費的程式寫三次，改的時候一定會漏掉一次。",
+"p": [
+"<b>方法</b>就是有名字的一段程式，像 Python 的 def。給它資料，它做完把結果交回來。",
+"寫法是：<b>交回什麼型別、名字、需要什麼資料</b>。例如 <code>int Fee(int total)</code> 是「給我一個整數，我還你一個整數」。",
+"<code>return</code> 是交回結果，然後離開這個方法。什麼都不用交回時，型別寫 <code>void</code>。",
+"<code>static</code> 先當成固定寫法：從 Main 直接叫得到的方法，要加 static。"
+],
+"py": "def fee(total):\n    if total >= 1000:\n        return 0\n    return 80\n\nprint(fee(300))",
+"cs": "static int Fee(int total)\n{\n    if (total >= 1000)\n    {\n        return 0;\n    }\n    return 80;\n}\n\n// 在 Main 裡面用\nConsole.WriteLine(Fee(300));",
+"code": "using System;\n\npublic class Program\n{\n    public static void Main()\n    {\n        Console.WriteLine(Fee(300));\n        Console.WriteLine(Fee(1000));\n        PrintBill(\"王小姐\", 300);\n    }\n\n    static int Fee(int total)\n    {\n        if (total >= 1000)\n        {\n            return 0;\n        }\n        return 80;\n    }\n\n    static void PrintBill(string name, int total)\n    {\n        int pay = total + Fee(total);\n        Console.WriteLine($\"{name} 應付 {pay} 元\");\n    }\n}",
+"out": "80\n0\n王小姐 應付 380 元",
+"li": [
+[
+"static int Fee(int total)",
+"方法叫 Fee，要一個整數，交回一個整數。"
+],
+[
+"return 0;",
+"交回 0，下面的 return 80 就不會做了。"
+],
+[
+"static void PrintBill(…)",
+"只負責印，不交回東西。"
+],
+[
+"Fee(total)",
+"方法裡面可以再用別的方法。"
+]
+],
+"bug": [
+[
+"not all code paths return a value",
+"有一種情況沒有交回東西。檢查 if 沒成立時，有沒有 return。"
+],
+[
+"There is no argument given that corresponds to",
+"叫方法時，資料給得不夠。看它需要幾個。"
+]
+],
+"do": "寫一個方法 Discount：會員打 9 折，不是會員就原價。給它金額和是不是會員，交回要付多少。用 1000 元各試一次。",
+"ans": "using System;\n\npublic class Program\n{\n    public static void Main()\n    {\n        Console.WriteLine(Discount(1000m, true));\n        Console.WriteLine(Discount(1000m, false));\n    }\n\n    static decimal Discount(decimal total, bool member)\n    {\n        if (member)\n        {\n            return total * 0.9m;\n        }\n        return total;\n    }\n}",
+"aout": "900.0\n1000",
+"q": [
+{
+"q": "static decimal Tax(decimal price) 會交回什麼？",
+"o": [
+"一個小數，適合放錢",
+"一段文字",
+"什麼都不交回",
+"一個對或錯"
+],
+"a": 0,
+"e": "名字前面的 decimal，就是它交回的型別。",
+"c": "",
+"k": ""
+},
+{
+"q": "方法只印東西，不交回結果，型別寫什麼？",
+"o": [
+"int",
+"return",
+"void",
+"null"
+],
+"a": 2,
+"e": "void 是「空的」，代表不交回東西。",
+"c": "",
+"k": ""
+},
+{
+"q": "這個方法為什麼不能編譯？",
+"o": [
+"名字要小寫",
+"n 沒有大於 0 時，沒有交回東西",
+"return 不能放在 if 裡",
+"不能用 string"
+],
+"a": 1,
+"e": "每一種情況都要 return。if 外面再加一個 return 就好。",
+"c": "static string Check(int n)\n{\n    if (n > 0)\n    {\n        return \"正數\";\n    }\n}",
+"k": "CS0161"
+},
+{
+"q": "同一個算法用在五個地方，寫成方法最大的好處是？",
+"o": [
+"程式一定變快",
+"不用測試",
+"檔案變大",
+"要改時只改一個地方"
+],
+"a": 3,
+"e": "改一次，五個地方都對。這也是主管看程式時會注意的事。",
+"c": "",
+"k": ""
+}
+]
+},
+{
+"t": "類別：一筆訂單長什麼樣子",
+"w": "公司的 C# 程式幾乎都用類別整理資料。看得懂這課，才看得懂同事的程式。",
+"p": [
+"一筆訂單有編號、城市、金額。分開放成三個變數很容易亂，所以做一張<b>空白表格</b>，叫<b>類別</b>（class）。",
+"照著表格填好的一張，叫<b>物件</b>（object）。表格只有一種，填好的可以有很多張。",
+"表格上的欄位叫<b>屬性</b>（property），寫成 <code>public int Id { get; set; }</code>。get 是可以讀，set 是可以改。",
+"類別裡也能放方法，讓資料和相關的算法放在一起。",
+"<b>注意：</b>把物件放到另一個變數，不會多一份。兩個變數指著同一張表，改一個，另一個看到的也會變。"
+],
+"py": "class Order:\n    def __init__(self, id, amount):\n        self.id = id\n        self.amount = amount\n\no = Order(1, 1200)",
+"cs": "public class Order\n{\n    public int Id { get; set; }\n    public decimal Amount { get; set; }\n}\n\n// 在 Main 裡面用\nvar o = new Order { Id = 1, Amount = 1200 };",
+"code": "using System;\nusing System.Collections.Generic;\n\npublic class Order\n{\n    public int Id { get; set; }\n    public string City { get; set; }\n    public decimal Amount { get; set; }\n\n    public decimal Pay()\n    {\n        return Amount >= 1000 ? Amount : Amount + 80;\n    }\n}\n\npublic class Program\n{\n    public static void Main()\n    {\n        var orders = new List<Order>\n        {\n            new Order { Id = 1, City = \"台北\", Amount = 1200 },\n            new Order { Id = 2, City = \"台中\", Amount = 300 }\n        };\n\n        foreach (Order o in orders)\n        {\n            Console.WriteLine($\"{o.Id} {o.City} 應付 {o.Pay()}\");\n        }\n    }\n}",
+"out": "1 台北 應付 1200\n2 台中 應付 380",
+"li": [
+[
+"public class Order",
+"做一張叫 Order 的空白表格。"
+],
+[
+"new Order { Id = 1, … }",
+"照表格填好一張。"
+],
+[
+"List<Order>",
+"一疊訂單。"
+],
+[
+"條件 ? 甲 : 乙",
+"短的 if。條件成立用甲，不成立用乙。"
+],
+[
+"o.Pay()",
+"叫這張訂單自己算要付多少。"
+]
+],
+"bug": [
+[
+"Object reference not set to an instance of an object",
+"變數裡沒有東西（null），卻去用它的欄位。通常是忘了 new，或沒查到資料。"
+],
+[
+"is inaccessible due to its protection level",
+"欄位前面沒寫 public，外面看不到。"
+]
+],
+"do": "做一個類別 Product，有名稱、售價、成本，和一個方法 Profit 算每件賺多少。床單賣 399、成本 250，印出賺多少。",
+"ans": "using System;\n\npublic class Product\n{\n    public string Name { get; set; }\n    public decimal Price { get; set; }\n    public decimal Cost { get; set; }\n\n    public decimal Profit()\n    {\n        return Price - Cost;\n    }\n}\n\npublic class Program\n{\n    public static void Main()\n    {\n        var p = new Product { Name = \"床單\", Price = 399, Cost = 250 };\n        Console.WriteLine($\"{p.Name} 每件賺 {p.Profit()}\");\n    }\n}",
+"aout": "床單 每件賺 149",
+"q": [
+{
+"q": "類別和物件，哪個說法對？",
+"o": [
+"兩個是同一件事",
+"物件是空白表格，類別是填好的",
+"類別是空白表格，物件是填好的",
+"類別只能有一個物件"
+],
+"a": 2,
+"e": "同一張空白表格，可以填出很多張。",
+"c": "",
+"k": ""
+},
+{
+"q": "會印出什麼？",
+"o": [
+"1",
+"5",
+"0",
+"會出錯"
+],
+"a": 1,
+"e": "b 和 a 指著同一個盒子。從 b 改成 5，從 a 看也是 5。",
+"c": "var a = new Box { N = 1 };\nvar b = a;\nb.N = 5;\nConsole.WriteLine(a.N);",
+"k": "run"
+},
+{
+"q": "看到 Object reference not set… 這個錯誤，先檢查什麼？",
+"o": [
+"分號",
+"檔案名稱",
+"網路",
+"哪個變數是空的（null）"
+],
+"a": 3,
+"e": "這是 C# 最常見的執行錯誤。先找出點號前面，哪一個東西是空的。",
+"c": "",
+"k": ""
+},
+{
+"q": "public int Id { get; set; } 是什麼？",
+"o": [
+"一個可以讀也可以改的欄位",
+"一個方法",
+"一個迴圈",
+"一行註解"
+],
+"a": 0,
+"e": "get 是讀，set 是改。這叫屬性。",
+"c": "",
+"k": ""
+}
+]
+},
+{
+"t": "LINQ：用 C# 做 SQL 的事",
+"w": "學過 SQL 的話，這課會很快。C# 職缺常寫「熟悉 LINQ」。",
+"p": [
+"<b>LINQ</b> 唸作「link」，是 C# 裡挑資料、算資料的方法。想法和 SQL 一樣，只是寫法不同。",
+"對照一下：WHERE 是 <code>Where</code>，SELECT 是 <code>Select</code>，ORDER BY 是 <code>OrderBy</code>，GROUP BY 是 <code>GroupBy</code>，SUM 是 <code>Sum</code>。",
+"<code>o =&gt; o.Amount &gt; 1000</code> 唸成「每一筆 o，看它的金額有沒有大於 1000」。箭頭左邊是暫時的名字，右邊是要做的事。這種寫法叫 <b>lambda</b>。",
+"<b>陷阱：</b>Where 寫完還沒有真的去挑，等到你用它時才做。想馬上做完並存起來，最後加 <code>.ToList()</code>。"
+],
+"py": "-- SQL\nSELECT city, SUM(amount)\nFROM orders\nWHERE amount > 0\nGROUP BY city",
+"cs": "var r = orders\n    .Where(o => o.Amount > 0)\n    .GroupBy(o => o.City)\n    .Select(g => new\n    {\n        City = g.Key,\n        Total = g.Sum(o => o.Amount)\n    });",
+"code": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\npublic class Order\n{\n    public string City { get; set; }\n    public decimal Amount { get; set; }\n}\n\npublic class Program\n{\n    public static void Main()\n    {\n        var orders = new List<Order>\n        {\n            new Order { City = \"台北\", Amount = 1200 },\n            new Order { City = \"台中\", Amount = 300 },\n            new Order { City = \"台北\", Amount = 800 }\n        };\n\n        var big = orders.Where(o => o.Amount >= 800).ToList();\n        Console.WriteLine($\"800 元以上：{big.Count} 筆\");\n\n        var byCity = orders\n            .GroupBy(o => o.City)\n            .Select(g => new { City = g.Key, Total = g.Sum(o => o.Amount) })\n            .OrderByDescending(x => x.Total);\n\n        foreach (var x in byCity)\n        {\n            Console.WriteLine($\"{x.City} {x.Total}\");\n        }\n    }\n}",
+"out": "800 元以上：2 筆\n台北 2000\n台中 300",
+"li": [
+[
+"using System.Linq;",
+"少了這行，Where 和 Sum 都不能用。"
+],
+[
+".Where(o => …)",
+"只留下條件成立的。"
+],
+[
+"g.Key",
+"這一組的名字，這裡是城市。"
+],
+[
+"new { City = …, Total = … }",
+"臨時做一個只有兩個欄位的結果。"
+],
+[
+"OrderByDescending",
+"從大排到小。"
+]
+],
+"bug": [
+[
+"does not contain a definition for 'Where'",
+"忘了寫 using System.Linq;。"
+],
+[
+"Sequence contains no elements",
+"用 First() 拿第一筆，但一筆都沒有。改用 FirstOrDefault()，再檢查是不是 null。"
+]
+],
+"do": "用同樣三筆訂單，算出台北的訂單平均金額。提示：先 Where，再 Average。",
+"ans": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\npublic class Order\n{\n    public string City { get; set; }\n    public decimal Amount { get; set; }\n}\n\npublic class Program\n{\n    public static void Main()\n    {\n        var orders = new List<Order>\n        {\n            new Order { City = \"台北\", Amount = 1200 },\n            new Order { City = \"台中\", Amount = 300 },\n            new Order { City = \"台北\", Amount = 800 }\n        };\n        decimal avg = orders.Where(o => o.City == \"台北\").Average(o => o.Amount);\n        Console.WriteLine(avg);\n    }\n}",
+"aout": "1000",
+"q": [
+{
+"q": "SQL 的 WHERE，在 LINQ 是哪一個？",
+"o": [
+"Select",
+"OrderBy",
+"GroupBy",
+"Where"
+],
+"a": 3,
+"e": "Where 挑列。Select 是決定要哪些欄位。",
+"c": "",
+"k": ""
+},
+{
+"q": "會印出什麼？",
+"o": [
+"2",
+"3",
+"10",
+"15"
+],
+"a": 0,
+"e": "大於 5 的有 7 和 10，共 2 個。Count 是算幾個，不是加總。",
+"c": "var a = new List<int> { 3, 7, 10, 5 };\nConsole.WriteLine(a.Where(x => x > 5).Count());",
+"k": "run"
+},
+{
+"q": "會印出什麼？",
+"o": [
+"2",
+"3",
+"會出錯",
+"0"
+],
+"a": 1,
+"e": "Where 後面沒有 ToList，用到時才去挑。那時候 9 已經加進去了，所以是 3 個。",
+"c": "var a = new List<int> { 6, 8 };\nvar big = a.Where(x => x > 5);\na.Add(9);\nConsole.WriteLine(big.Count());",
+"k": "run"
+},
+{
+"q": "可能查不到資料時，拿第一筆用哪個比較安全？",
+"o": [
+"First()",
+"a[0]",
+"FirstOrDefault()，再檢查 null",
+"Sum()"
+],
+"a": 2,
+"e": "First() 和 a[0] 在沒資料時會出錯。FirstOrDefault() 對訂單這種物件，會給你 null，你可以先檢查。",
+"c": "",
+"k": ""
+}
+]
+},
+{
+"t": "資料有問題時，程式不能整個停掉",
+"w": "使用者會亂填，網路會斷。面試官喜歡問：「如果資料是空的呢？」",
+"p": [
+"畫面上輸入的東西都是<b>文字</b>。要算之前，先轉成數字。<code>int.Parse(\"abc\")</code> 會直接出錯。",
+"比較安全的是 <code>int.TryParse</code>。它會告訴你成功或失敗，成功時把數字放進後面那個變數。",
+"<b>null</b> 是「什麼都沒有」，和空白文字不一樣。<code>??</code> 的意思是「如果是 null，就改用後面這個」。",
+"真的可能出錯的事，例如讀檔案、連資料庫，放進 <b>try</b>。出錯時會跳到 <b>catch</b>。<b>不要抓到錯誤卻什麼都不做</b>，之後會找不到原因。"
+],
+"py": "try:\n    n = int(\"abc\")\nexcept ValueError:\n    print(\"請輸入數字\")",
+"cs": "int n;\nif (!int.TryParse(\"abc\", out n))\n{\n    Console.WriteLine(\"請輸入數字\");\n}",
+"code": "using System;\n\npublic class Program\n{\n    public static void Main()\n    {\n        string[] inputs = { \"3\", \"abc\", \"\" };\n        foreach (string s in inputs)\n        {\n            int qty;\n            if (int.TryParse(s, out qty))\n            {\n                Console.WriteLine($\"數量 {qty}\");\n            }\n            else\n            {\n                Console.WriteLine($\"「{s}」不是數字\");\n            }\n        }\n\n        string note = null;\n        Console.WriteLine(note ?? \"沒有備註\");\n\n        try\n        {\n            int n = int.Parse(\"十個\");\n            Console.WriteLine(n);\n        }\n        catch (FormatException)\n        {\n            Console.WriteLine(\"格式不對，請重新輸入\");\n        }\n    }\n}",
+"out": "數量 3\n「abc」不是數字\n「」不是數字\n沒有備註\n格式不對，請重新輸入",
+"li": [
+[
+"int.TryParse(s, out qty)",
+"試著轉成數字。交回 true 或 false，數字放進 qty。"
+],
+[
+"note ?? \"沒有備註\"",
+"note 是 null，就用後面的字。"
+],
+[
+"try { … }",
+"先試試看。"
+],
+[
+"catch (FormatException)",
+"只處理「格式不對」這種錯。其他的錯會繼續往外丟，才不會被藏起來。"
+]
+],
+"bug": [
+[
+"The input string … was not in a correct format",
+"文字不能變成數字。改用 TryParse，並告訴使用者要填什麼。"
+],
+[
+"Object reference not set to an instance of an object",
+"用了 null 的東西。先檢查，或用 ??。"
+]
+],
+"do": "寫一個方法 ReadQty：給它一段文字，如果是 1 以上的整數就交回那個數字，不然交回 0。用 \"5\"、\"-2\"、\"兩個\" 各試一次。",
+"ans": "using System;\n\npublic class Program\n{\n    public static void Main()\n    {\n        Console.WriteLine(ReadQty(\"5\"));\n        Console.WriteLine(ReadQty(\"-2\"));\n        Console.WriteLine(ReadQty(\"兩個\"));\n    }\n\n    static int ReadQty(string s)\n    {\n        int n;\n        if (int.TryParse(s, out n) && n >= 1)\n        {\n            return n;\n        }\n        return 0;\n    }\n}",
+"aout": "5\n0\n0",
+"q": [
+{
+"q": "會印出什麼？",
+"o": [
+"true",
+"abc",
+"False",
+"會出錯停掉"
+],
+"a": 2,
+"e": "\"abc\" 不能變成數字，TryParse 交回 false，不會停掉。C# 印出來是 False，F 大寫。",
+"c": "int n;\nConsole.WriteLine(int.TryParse(\"abc\", out n));",
+"k": "run"
+},
+{
+"q": "會印出什麼？",
+"o": [
+"匿名",
+"null",
+"什麼都沒印",
+"name"
+],
+"a": 0,
+"e": "name 是 null，所以用 ?? 後面的字。",
+"c": "string name = null;\nConsole.WriteLine(name ?? \"匿名\");",
+"k": "run"
+},
+{
+"q": "catch 裡面什麼都不寫，最大的問題是？",
+"o": [
+"程式變慢",
+"不能編譯",
+"會多印一行",
+"錯誤被藏起來，之後找不到原因"
+],
+"a": 3,
+"e": "至少要記錄下來，或告訴使用者。面試看程式時，這是很常被挑的毛病。",
+"c": "",
+"k": ""
+},
+{
+"q": "使用者在「數量」填了「三個」，最好的做法是？",
+"o": [
+"讓程式出錯",
+"告訴他請填數字，讓他重填",
+"當成 0，不告訴他",
+"猜他要 3 個"
+],
+"a": 1,
+"e": "說清楚哪裡不對，讓他改。偷偷當成 0，訂單就錯了。",
+"c": "",
+"k": ""
+}
+]
+},
+{
+"t": "連資料庫，而且不被攻擊",
+"w": "公司系統的核心就是「從資料庫拿資料、改資料」。這課把你的 SQL 接上 C#。",
+"p": [
+"步驟都一樣：<b>打開連線、準備 SQL、填參數、執行、一筆一筆讀</b>。",
+"<b>最重要的一件事：不要把使用者打的字，直接接進 SQL。</b>有人會故意打一段 SQL，讓你的系統把全部資料交出去。這叫 <b>SQL 注入</b>。",
+"正確做法是用<b>參數</b>：SQL 裡寫 <code>@city</code>，再另外把值給它。資料庫就只會把它當成資料，不會當成指令。",
+"<code>using</code> 放在這裡，意思是「用完自動關掉」。連線不關，網站人多時會連不上資料庫。",
+"公司也常用 <b>Dapper</b> 或 <b>Entity Framework</b>（簡稱 EF）。它們幫你少寫一些，底下做的還是同一件事。",
+"這段需要真的資料庫，線上練習場不能跑。先看懂，再做最下面的作品。"
+],
+"py": "cur.execute(\n    \"SELECT id FROM orders WHERE city = ?\",\n    (city,))\nfor row in cur:\n    print(row[0])",
+"cs": "cmd.CommandText =\n    \"SELECT id FROM orders WHERE city = @city\";\ncmd.Parameters.AddWithValue(\"@city\", city);\nusing (var r = cmd.ExecuteReader())\n{\n    while (r.Read())\n    {\n        Console.WriteLine(r.GetInt32(0));\n    }\n}",
+"code": "using System;\nusing System.Data.SqlClient;\n\npublic class Program\n{\n    public static void ShowOrders(string connStr, string city)\n    {\n        using (var conn = new SqlConnection(connStr))\n        using (var cmd = conn.CreateCommand())\n        {\n            conn.Open();\n            cmd.CommandText = \"SELECT id, amount FROM orders WHERE city = @city\";\n            cmd.Parameters.AddWithValue(\"@city\", city);\n\n            using (var r = cmd.ExecuteReader())\n            {\n                while (r.Read())\n                {\n                    Console.WriteLine($\"{r.GetInt32(0)} {r.GetDecimal(1)}\");\n                }\n            }\n        }\n    }\n\n    public static void Main()\n    {\n    }\n}",
+"out": "",
+"nr": 1,
+"li": [
+[
+"connStr",
+"連線字串，寫著資料庫在哪、用什麼帳號。裡面有密碼，不能放上 GitHub。"
+],
+[
+"using System.Data.SqlClient;",
+"舊系統常見的寫法。新專案多半改用 Microsoft.Data.SqlClient，用法幾乎一樣。"
+],
+[
+"@city",
+"先留一個位置，等一下再給值。"
+],
+[
+"r.Read()",
+"往下移一筆。沒有了就交回 false，迴圈停下來。"
+],
+[
+"r.GetInt32(0)",
+"拿這一筆的第 0 欄，當成整數。"
+]
+],
+"bug": [
+[
+"Must declare the scalar variable \"@city\"",
+"SQL 裡用了 @city，卻忘了給它值。"
+],
+[
+"Login failed for user",
+"帳號或密碼不對，或沒有權限。先檢查連線字串。"
+]
+],
+"do": "只用看的：把這句危險的寫法改成安全的。 cmd.CommandText = \"SELECT * FROM users WHERE name = '\" + name + \"'\";",
+"ans": "cmd.CommandText = \"SELECT id, name FROM users WHERE name = @name\";\ncmd.Parameters.AddWithValue(\"@name\", name);",
+"aout": "",
+"q": [
+{
+"q": "下面哪一種寫法安全？",
+"o": [
+"\"... WHERE city = '\" + city + \"'\"",
+"$\"... WHERE city = '{city}'\"",
+"\"... WHERE city = @city\"，再另外給參數",
+"先把 city 變大寫再接上去"
+],
+"a": 2,
+"e": "前兩種都是把使用者的字接進 SQL。$ 字串看起來比較整齊，一樣危險。",
+"c": "",
+"k": ""
+},
+{
+"q": "using (var conn = …) 的好處是？",
+"o": [
+"連線比較快",
+"出錯時也會自動關掉連線",
+"不用寫密碼",
+"不用寫 SQL"
+],
+"a": 1,
+"e": "就算中間出錯，離開大括號時一樣會關掉。",
+"c": "",
+"k": ""
+},
+{
+"q": "資料庫密碼應該放哪裡？",
+"o": [
+"環境變數或公司的密碼管理工具",
+"直接寫在程式裡",
+"GitHub 的說明檔",
+"註解裡"
+],
+"a": 0,
+"e": "放進程式就會跟著上傳。上傳過的密碼，刪掉也要當作外洩，要換一組。",
+"c": "",
+"k": ""
+},
+{
+"q": "while (r.Read()) 什麼時候會停？",
+"o": [
+"讀到第 10 筆",
+"第一筆之後",
+"金額是 0 時",
+"沒有下一筆時"
+],
+"a": 3,
+"e": "Read 沒有下一筆時會交回 false。",
+"c": "",
+"k": ""
+}
+]
+},
+{
+"t": "做一個別人可以呼叫的 API",
+"w": "這是 .NET 實習最常碰到的工作：前端要資料，後端給它。",
+"p": [
+"<b>API</b> 是程式之間的窗口。網頁向 <code>/orders</code> 要資料，你的程式用 JSON 回答。",
+"<b>ASP.NET Core</b> 是用 C# 做網站和 API 的工具。最短的寫法叫 Minimal API，幾行就能跑。",
+"公司的舊專案常用 <b>Controller</b> 寫法：每一組網址放在一個類別裡。看起來長，做的事一樣。",
+"回答時要給對的<b>狀態碼</b>：200 是成功，404 是找不到，400 是對方給的資料不對，500 是自己的程式出錯。",
+"這課要在電腦上做。先安裝 <a href=\"https://dotnet.microsoft.com/zh-tw/download\" target=\"_blank\" rel=\"noopener noreferrer\">.NET SDK</a>（免費），再照下面四步。"
+],
+"steps": [
+[
+"打開終端機，輸入 <code>dotnet --version</code>",
+"有出現數字，代表裝好了。沒有的話，關掉終端機再開一次。"
+],
+[
+"輸入 <code>dotnet new web -n ShopApi</code>，再輸入 <code>cd ShopApi</code>",
+"會多一個 ShopApi 資料夾，裡面有 Program.cs。"
+],
+[
+"用記事本或 VS Code 打開 Program.cs，全部換成下面的程式，存檔",
+"注意：這一課不用寫 Main，新版 C# 可以省略。"
+],
+[
+"輸入 <code>dotnet run</code>，看它印出的網址，在瀏覽器打開那個網址加上 <code>/orders</code>",
+"看到 JSON 就成功了。要停下來，在終端機按 Ctrl 加 C。"
+]
+],
+"py": "@app.get(\"/orders/{id}\")\ndef one(id: int):\n    ...",
+"cs": "app.MapGet(\"/orders/{id}\", (int id) => { … });",
+"code": "var app = WebApplication.CreateBuilder(args).Build();\n\nvar orders = new List<Order>\n{\n    new Order(1, \"台北\", 1200),\n    new Order(2, \"台中\", 300)\n};\n\napp.MapGet(\"/orders\", () => orders);\n\napp.MapGet(\"/orders/{id}\", (int id) =>\n{\n    var o = orders.FirstOrDefault(x => x.Id == id);\n    return o == null ? Results.NotFound() : Results.Ok(o);\n});\n\napp.Run();\n\nrecord Order(int Id, string City, decimal Amount);",
+"out": "",
+"nr": 2,
+"li": [
+[
+"MapGet(\"/orders\", …)",
+"有人來拿 /orders，就把這份清單給他。會自動變成 JSON。"
+],
+[
+"{id}",
+"網址裡會變的部分。/orders/2 的 id 就是 2。"
+],
+[
+"Results.NotFound()",
+"回答 404，找不到。"
+],
+[
+"record",
+"短的類別寫法，適合只放資料。欄位做好後就不改。"
+],
+[
+"app.Run();",
+"開始等別人來。放在設定的最後。"
+]
+],
+"bug": [
+[
+"address already in use",
+"上一次的程式還開著。回到那個終端機按 Ctrl 加 C。"
+],
+[
+"404",
+"網址打錯，或少了 /orders。先檢查大小寫和斜線。"
+]
+],
+"do": "多加一個網址 /orders/total，交回全部訂單的金額總和。答案應該是 1500。",
+"ans": "app.MapGet(\"/orders/total\", () => orders.Sum(o => o.Amount));",
+"aout": "",
+"q": [
+{
+"q": "客人查 /orders/99，但沒有這筆訂單，應該回什麼？",
+"o": [
+"200 和空白",
+"404",
+"500",
+"400 並關掉網站"
+],
+"a": 1,
+"e": "404 是找不到。用 200 回空白，前端會以為成功了。",
+"c": "",
+"k": ""
+},
+{
+"q": "程式自己出錯時，通常是哪個狀態碼？",
+"o": [
+"200",
+"301",
+"404",
+"500"
+],
+"a": 3,
+"e": "5 開頭是伺服器這邊的問題，4 開頭是對方要的東西或給的資料有問題。",
+"c": "",
+"k": ""
+},
+{
+"q": "API 回給網頁的資料，最常見是什麼格式？",
+"o": [
+"JSON",
+"Word 檔",
+"圖片",
+"SQL"
+],
+"a": 0,
+"e": "JSON 是一種文字格式，各種程式語言都看得懂。",
+"c": "",
+"k": ""
+},
+{
+"q": "前端說「拿不到資料」，你第一步做什麼？",
+"o": [
+"重寫整個 API",
+"叫他重新開機",
+"自己打開那個網址，看狀態碼和內容",
+"改資料庫密碼"
+],
+"a": 2,
+"e": "先重現問題。看狀態碼，就知道是網址錯、資料錯，還是自己的程式錯。",
+"c": "",
+"k": ""
+}
+]
+}
+],
+"P": {
+"t": "做完之後，做這個作品",
+"p": "很多公告要「專題成果」。這個作品小，但會用到前面十課，也能在面試時現場打開。",
+"s": [
+"做一個「訂單查詢 API」：可以列出全部、查一筆、照城市篩選、看每個城市的總金額。",
+"資料先放在 List。穩了之後，再換成真的資料庫，SQL 一律用參數。",
+"故意試 5 種壞資料：不存在的編號、編號填文字、城市空白、很長的字、沒有資料。記下每次回答什麼。",
+"寫一頁說明：做什麼、怎麼執行、測了哪些情況、還有什麼沒做。",
+"放上 GitHub 之前，搜尋一次 password、連線字串和真實姓名。",
+"有用 AI 幫忙就寫清楚，並確定每一行自己都講得出來。"
+],
+"iv": [
+[
+"int 和 decimal 差在哪？錢為什麼用 decimal？",
+"int 只有整數。錢常有小數，double 會有很小的誤差，decimal 比較準。"
+],
+[
+"List 和 Dictionary 什麼時候用？",
+"照順序一筆一筆看，用 List。要用編號快速查，用 Dictionary。"
+],
+[
+"什麼是 SQL 注入？怎麼避免？",
+"使用者打的字被當成 SQL 執行。用參數，不要用文字相接。"
+],
+[
+"null 是什麼？你怎麼處理？",
+"代表沒有東西。使用前先檢查，或用 ?? 給預設值。查不到時，要告訴使用者。"
+],
+[
+"你沒有 .NET 工作經驗，為什麼要錄取你？",
+"說事實：我自學了基本語法，做了一個查詢 API，測過 5 種壞資料。接著打開給對方看。"
+]
+]
+}
+}
+;
 </script><script>/* 名詞庫。每列：名稱|別名（逗號）|全名與由來|意思|例子|分類|來源代號 */
 const SRC={ga:['Google Analytics 說明','https://support.google.com/analytics/answer/10089681'],gaev:['Google Analytics：事件','https://support.google.com/analytics/answer/9322688'],gadim:['Google Analytics：維度與指標','https://support.google.com/analytics/answer/9143382'],utm:['Google Analytics：自訂廣告活動網址','https://support.google.com/analytics/answer/10917952'],gtm:['Google 代碼管理工具說明','https://support.google.com/tagmanager/answer/6102821'],
 roas:['Google Ads：目標廣告投資報酬率','https://support.google.com/google-ads/answer/6268637'],ctr:['Google Ads：點閱率','https://support.google.com/google-ads/answer/2615875'],cpc:['Google Ads：單次點擊出價','https://support.google.com/google-ads/answer/116495'],cpm:['Google Ads：每千次曝光','https://support.google.com/google-ads/answer/6310'],cvr:['Google Ads：轉換率','https://support.google.com/google-ads/answer/2684489'],cpa:['Google Ads：目標單次操作出價','https://support.google.com/google-ads/answer/6268632'],qs:['Google Ads：品質分數','https://support.google.com/google-ads/answer/6167118'],imp:['Google Ads：曝光','https://support.google.com/google-ads/answer/6320'],
@@ -3374,7 +4443,7 @@ pts:[`<div class="tool"><label for="g1">要兌換的點數<input id="g1" inputmo
 quote:[`<div class="tool"><div class="cols">${inp('c1','分析時數',14)}${inp('c2','溝通和修改時數',6)}${inp('c3','時薪（元）',600)}${inp('c4','緩衝（%）',20)}</div><output id="co"></output></div>`,()=>live(['c1','c2','c3','c4'],'co',()=>{const h=val('c1')+val('c2'),t=h*val('c3')*(1+val('c4')/100);return h>0?`報價 ${n0(t)} 元，訂金 50% 是 ${n0(t/2)} 元。如果多花 10 小時沒加價，實際時薪只剩 ${n0(t/(h+10))} 元。`:'請填入時數。'})]};
 function sqlPage(){main.innerHTML=`<section><h1>SQL 練習場</h1><p>自由查島日家居的資料。只能查詢，不會弄壞任何東西。</p>${schema()}${editor('sandbox',get('a:sandbox',"SELECT *\nFROM orders\nLIMIT 10"),10,'SQL 練習場').replace('class="sql"','class="sql" data-a="sandbox"')}</section>`}
 function codePage(){main.innerHTML=`<section><h1>程式練習場</h1><p>自由寫，按執行看結果。寫的東西會自動儲存。</p>${[['py','Python','name = "島日家居"\nprint("你好，" + name)'],['js','JavaScript','const name = "島日家居";\nconsole.log("你好，" + name);'],['web','網頁','<h1>你好</h1>\n<button>按鈕</button>']].map(x=>`<h2 style="margin-top:36px">${x[1]}</h2>${editor('sand'+x[0],get('a:sand'+x[0],x[2]),9,x[1]+' 練習場',x[0]).replace('class="sql"',`class="sql" data-a="sand${x[0]}"`)}`).join('')}</section>`}
-function practicePage(){const w=wrong().length,d=dueW().length,b=UNITS.reduce((a,u)=>a+BANK[u.id].length-bankOK(u.id),0);main.innerHTML=`<section><h1>練習</h1><div class="ex">${[['隨時測','每項能力兩題，馬上知道現在會什麼、能做什麼。','test','開始測'],['加練',`依照站別加強，題庫還有 ${b} 題沒答對。`,'drill','選一站'],['錯題重做',w?`還有 ${w} 題沒真的學會，今天可以做 ${d} 題。`:'答錯的題目，隔天會出現在這裡。','redo','去重做'],['閉卷考',`${EXAMS.length} 科，限時、沒有提示。通過才算數。`,'skill-exam','選一科'],['SQL 練習場','自由查島日家居的資料。','sql','打開'],['程式練習場','Python、JavaScript 和網頁，寫了就能執行。','code','打開']].map(x=>`<div><h3>${x[0]}</h3><p>${x[1]}</p><a class="btn" href="#${x[2]}">${x[3]}</a></div>`).join('')}</div></section>`}
+function practicePage(){const w=wrong().length,d=dueW().length,b=UNITS.reduce((a,u)=>a+BANK[u.id].length-bankOK(u.id),0);main.innerHTML=`<section><h1>練習</h1><div class="ex">${[['隨時測','每項能力兩題，馬上知道現在會什麼、能做什麼。','test','開始測'],['加練',`依照站別加強，題庫還有 ${b} 題沒答對。`,'drill','選一站'],['錯題重做',w?`還有 ${w} 題沒真的學會，今天可以做 ${d} 題。`:'答錯的題目，隔天會出現在這裡。','redo','去重做'],['閉卷考',`${EXAMS.length} 科，限時、沒有提示。通過才算數。`,'skill-exam','選一科'],['SQL 練習場','自由查島日家居的資料。','sql','打開'],['程式練習場','Python、JavaScript 和網頁，寫了就能執行。','code','打開'],['C# 入門','十課，從零開始。很多資訊實習會要。','csharp','打開']].map(x=>`<div><h3>${x[0]}</h3><p>${x[1]}</p><a class="btn" href="#${x[2]}">${x[3]}</a></div>`).join('')}</div></section>`}
 /* ---------- 複習：重點整理、翻卡、自己的筆記 ---------- */
 const DAY=864e5,GAP=[1,3,7,14,30],CARDS=UNITS.flatMap(u=>[...KEYS[u.id].map((x,i)=>({id:`${u.id}.k${i}`,u,q:x[0],a:x[1]})),...BEG[u.id].w.map((x,i)=>({id:`${u.id}.w${i}`,u,q:`「${x[0]}」是什麼？`,a:x[1]}))]);
 const midnight=n=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()+n*DAY},due=c=>{const x=get('k:'+c.id);return x&&x.d<=Date.now()};
@@ -3428,7 +4497,7 @@ const dark=()=>root.dataset.mode?root.dataset.mode=='dark':root.dataset.theme?ro
 function mode(m){M0=m;ls(MK,m);if(m=='auto')delete root.dataset.mode;else root.dataset.mode=m;const d=dark(),b=$('#mode');root.classList.toggle('night',d);b.textContent=d?'白天版':'晚上版';b.setAttribute('aria-label',d?'換成白天版':'換成晚上版');$('meta[name=theme-color]')?.setAttribute('content',d?'#292c29':'#f7f5ef')}
 $('#mode').onclick=()=>{mode(dark()?'light':'dark');if($('#ms'))render(true)};night.addEventListener('change',()=>mode(M0));new MutationObserver(()=>mode(M0)).observe(root,{attributeFilter:['data-theme']});
 addEventListener('resize',fit);mode(M0);zoom(Z0);
-function morePage(){main.innerHTML=`<section><h1>更多</h1><div class="today">${[['guide','使用說明','怎麼用、哪個版本能做什麼'],['data','備份和重置','備份、還原、重新開始'],['apply','投實習','時程、履歷、面試、投遞紀錄'],['start','新手起步','完全沒學過，從這裡開始'],['jobs','職缺','企業要什麼、先學哪幾站'],['gig','接案試算','真正時薪、到府檢查表、訊息範本'],['work','成果夾','你寫過的報告和提案'],['sheet','速查表','公式、指標和說法'],['terms','專有名詞','意思、由來和例子']].map(x=>`<a href="#${x[0]}"><b>${x[1]}</b><small>${x[2]}</small></a>`).join('')}</div>
+function morePage(){main.innerHTML=`<section><h1>更多</h1><div class="today">${[['guide','使用說明','怎麼用、哪個版本能做什麼'],['data','備份和重置','備份、還原、重新開始'],['apply','投實習','時程、履歷、面試、投遞紀錄'],['start','新手起步','完全沒學過，從這裡開始'],['csharp','C# 入門','十課，很多資訊實習會要'],['jobs','職缺','企業要什麼、先學哪幾站'],['gig','接案試算','真正時薪、到府檢查表、訊息範本'],['work','成果夾','你寫過的報告和提案'],['sheet','速查表','公式、指標和說法'],['terms','專有名詞','意思、由來和例子']].map(x=>`<a href="#${x[0]}"><b>${x[1]}</b><small>${x[2]}</small></a>`).join('')}</div>
   <h2>白天／晚上</h2><div class="row" id="ms">${[['auto','跟著裝置'],['light','白天版'],['dark','晚上版']].map(x=>`<button data-m="${x[0]}" aria-pressed="${x[0]==M0}" class="${x[0]==M0?'go':''}">${x[1]}</button>`).join('')}</div>
   <h2 style="margin-top:44px">字的大小</h2><div class="row" id="zs">${[[.9,'小'],[1,'一般'],[1.15,'大'],[1.3,'特大']].map(x=>`<button data-z="${x[0]}" aria-pressed="${x[0]==Z0}" class="${x[0]==Z0?'go':''}">${x[1]}</button>`).join('')}</div></section>`;
   $('#ms').onclick=e=>{const b=e.target.closest('[data-m]');if(b){mode(b.dataset.m);render(true)}};
@@ -3467,7 +4536,7 @@ function guidePage(){const v=VER(),c={phone:1,app:2,web:3}[v],H=(t,b)=>`<h2 styl
   ${H('你現在用的版本',`<p>你現在用的是「<b>${VN[v]}</b>」。三個版本的內容一樣，差別在批改、網路和進度。</p><h3>這個版本不能做，或要注意的</h3><ul>${VCAN.filter(r=>r[c]!='可以').map(r=>`<li><b>${r[0]}</b>：${r[c]}</li>`).join('')}</ul><h3>三個版本比一比</h3><p class="dim"><small>手機上可以左右滑。</small></p><div class="scroll"><table class="wide"><thead><tr><th>功能</th>${['手機版','離線 App','Claude 網頁版'].map((x,n)=>`<th>${x}${n+1==c?'（現在）':''}</th>`).join('')}</tr></thead><tbody>${VCAN.map(r=>`<tr><td><b>${r[0]}</b></td>${r.slice(1).map(x=>`<td>${x.startsWith('不行')?`<span class="no">${x}</span>`:x}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p>三個版本的進度<b>不會自動同步</b>。建議選一個當主要的。要搬進度，用備份檔。</p>`)}
   ${H('一站怎麼走',`<ol><li><b>讀課文。</b>有虛線的字，點一下會出現解釋。不懂就用課文下面的「問老師」。</li><li><b>練習。</b>全部寫完再按交卷，答案才會出現。答錯的題目，隔天會請你重做。</li><li><b>困難作業。</b>主管會給情境和資料。有計算題，也有要寫報告的文字題。</li><li><b>實機任務。</b>打開真的工具做一次，把結果寫下來。</li><li><b>閉卷考。</b>在「我的實力」裡。限時、沒有提示，隔一週再考一次，才算真的會。</li></ol>`)}
   ${H('文字題怎麼批改',`<p>先寫至少 20 個字，再交卷。交卷後，題目下面會出現批改的按鍵。</p><h3>方法一：直接送網路 AI 批改</h3><ol><li>按「直接送網路 AI 批改」，會打開 Google。</li><li>它問「要繼續搜尋嗎」，按「是，請繼續」。</li><li>看完後，按 Google 回覆下面的「複製」。</li><li>回到這裡，貼到「貼回批改結果」，確認分數，按「存下來」。</li></ol><h3>方法二：送給主管審</h3><p>${v=='web'?'按「送給主管審」，大約半分鐘。第一次用時，Claude 會問你要不要允許，請按允許。分數會自動存下來。':'只有 Claude 網頁版才有這個按鍵。'}</p><h3>方法三：自己對照評分</h3><p>打開「自己對照評分」，誠實勾選，按「記下自評」。沒有網路也能用。</p>`)}
-  ${H('每一頁在做什麼',`<div class="scroll"><table><tbody>${[['home','路線','23 站的地圖，和今天該做的事'],['practice','練習','加練題庫、重做錯題、SQL 和程式練習場'],['review','複習','重點整理、單字卡、筆記'],['skill','我的實力','會什麼、還缺什麼、閉卷考'],['terms','名詞','115 個專有名詞的意思和由來'],['sheet','速查表','公式和常用說法，可以搜尋'],['jobs','職缺','企業要什麼，先學哪幾站'],['gig','接案試算','算真正時薪、到府檢查表、大字說明單、兩週試賣'],['apply','投實習','什麼時候投、寫履歷、練面試、記錄投了哪些'],['work','成果夾','你寫過的報告，可以整理成作品集'],['data','備份和重置','備份、搬進度、重新開始']].map(x=>`<tr><td><a href="#${x[0]}"><b>${x[1]}</b></a></td><td>${x[2]}</td></tr>`).join('')}</tbody></table></div><p>手機下面只放五個，其他的在「更多」。左上角有「返回」。</p>`)}
+  ${H('每一頁在做什麼',`<div class="scroll"><table><tbody>${[['home','路線','23 站的地圖，和今天該做的事'],['practice','練習','加練題庫、重做錯題、SQL 和程式練習場'],['review','複習','重點整理、單字卡、筆記'],['skill','我的實力','會什麼、還缺什麼、閉卷考'],['terms','名詞','115 個專有名詞的意思和由來'],['sheet','速查表','公式和常用說法，可以搜尋'],['csharp','C# 入門','十課，投銀行、證券的資訊部前先學'],['jobs','職缺','企業要什麼，先學哪幾站'],['gig','接案試算','算真正時薪、到府檢查表、大字說明單、兩週試賣'],['apply','投實習','什麼時候投、寫履歷、練面試、記錄投了哪些'],['work','成果夾','你寫過的報告，可以整理成作品集'],['data','備份和重置','備份、搬進度、重新開始']].map(x=>`<tr><td><a href="#${x[0]}"><b>${x[1]}</b></a></td><td>${x[2]}</td></tr>`).join('')}</tbody></table></div><p>手機下面只放五個，其他的在「更多」。左上角有「返回」。</p>`)}
   ${H('遇到問題',Q('按了送出，好像沒反應？','文字題要先寫至少 20 個字，也要先交卷。看按鍵旁邊的小字，它會說明原因。「直接送網路 AI」和手機版的「問老師」，會在新的分頁打開 Google；沒跳出來的話，可能是瀏覽器擋住了，請允許這個網站開新視窗。')+Q('進度不見了？','先確認打開的是同一個版本、同一個瀏覽器。手機主畫面的 App 和 Safari，進度可能是分開的。有備份檔的話，到「備份和重置」還原。')+Q('怎麼把手機的進度搬到電腦？','手機打開「備份和重置」，下載或複製。把內容傳給自己，在電腦打開同一頁，貼上，按「還原」。')+Q('怎麼裝到手機主畫面？','iPhone 用 Safari 打開公開網址，按分享，選「加入主畫面」。Android 用 Chrome 打開，按右上角「⋮」，選「安裝應用程式」。裝好後先連網打開一次。Claude 網頁版不能這樣離線使用。')+Q('字太小，或晚上太亮？','到「更多」調字的大小，或選白天版、晚上版。')+Q('AI 改的分數準嗎？','只能參考，AI 也會改錯。計算、SQL 和程式題有固定答案，以平台的結果為準。')+Q('我的答案會被別人看到嗎？','不會放到公開網站上。只有你按批改或問老師時，內容才會傳給 Google 或 Claude。不要寫個人資料。'))}</section>`;$('#gt').onclick=()=>tour(0)}
 /* ---------- 1 分鐘教學 ---------- */
 const TOUR=[['歡迎，新來的實習生','你在網路寢具店「島日家居」實習。這裡有 23 站，從看懂數字，到能自己接案。不會也沒關係，每一站都從零開始教。'],['從哪裡開始','首頁最上面的大按鈕，會帶你到現在該做的地方。下面的「今天做這些」，會提醒你該複習什麼。'],['每一站做四件事','讀課文 → 練習 → 困難作業 → 實機任務。整組交卷後，才會看到答案。'],['看不懂的時候','有虛線的字，點一下就有解釋。課文下面可以「問老師」。左上角可以返回上一頁。'],['寫完怎麼知道對不對','計算和程式題，交卷後自動批改。文字題按「直接送網路 AI 批改」，再把結果貼回來，分數就會記下來。'],['別忘了備份','在「更多」裡的「備份和重置」，每週備份一次。想重來，也在那一頁重置。']];
@@ -3492,7 +4561,7 @@ const IVQ=[['請用一分鐘介紹自己。','想知道你和這個職缺的關�
 const APS=['想投','已投','面試','錄取','沒有上'],apL=()=>{try{const a=JSON.parse(get('a:ap.list','[]'));return Array.isArray(a)?a.filter(x=>x&&typeof x=='object').map(x=>({c:String(x.c??''),j:String(x.j??''),d:/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d:'',s:APS[+x.s]?+x.s:0,n:String(x.n??'')})):[]}catch{return[]}},dayN=d=>Math.floor((Date.now()-new Date(d+'T00:00').getTime())/864e5),today0=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const ivAsk=n=>`你是台灣公司的實習面試官，標準高但不羞辱人。題目：${IVQ[n][0]}\n我的回答：${String(get('a:iv.'+n,'')).trim()}\n請用繁體中文、簡單的字：給 0 到 100 分，說最好的一句和最弱的一句，把最弱的那句改好，再追問我一題。不要幫我編沒做過的事。`;
 function applyPage(){const n=NOWDO(new Date().getMonth()),K=cvSkill();main.innerHTML=`<section><h1>投實習</h1><p class="big">學會技能，還要讓對方看到。這一頁帶你從準備到面試。</p><div class="row">${[['ap-when','什麼時候投'],['ap-cv','寫履歷'],['ap-iv','練面試'],['ap-log','投遞紀錄'],['ap-safe','薪水和安全']].map(x=>`<button data-go="${x[0]}">${x[1]}</button>`).join('')}</div>
-  <h2 id="ap-when" style="margin-top:44px">1. 什麼時候投</h2><p><b>${n[0]}。</b>${n[1]}</p><ul><li><b>暑期實習：</b>7 到 8 月上班。下面查到的例子，多在 3 到 5 月收件。大公司名額少、很多人投。</li><li><b>一年期實習：</b>升大四的 7 月做到隔年 6、7 月，資訊類很多。<b>大三下的 2 到 5 月就要投</b>，等到大四才找就錯過了。</li><li><b>長期實習：</b>學期中每週 2 到 3 天，至少做半年，全年都有缺。中小型公司多，比較看作品和能上班的時間。</li><li><b>留任型實習：</b>給快畢業的人，前一年 10 到 11 月就截止。</li><li><b>由學校報名的實習：</b>有些公司只收學校送的名單，自己投沒有用。每年 9 月起，每週看一次系網的「實習」公告。</li></ul><p><b>有成績門檻的，要提早一年準備。</b>例如「各學期平均 70 分以上」，差一個學期就可能不能報。先看歷年成績單，再決定要不要把它當目標。</p><div id="apw"></div><h3>這些公告最常要的技能</h3><p>HTML、CSS、JavaScript、SQL，加上 C#（.NET）、Java、Python 其中一種。這裡有教 SQL、Python、JavaScript，<b>沒有教 C# 和 Java</b>。想投銀行、證券的資訊部，先把一種學熟就好。C# 可以從<a href="https://learn.microsoft.com/zh-tw/dotnet/csharp/tour-of-csharp/" target="_blank" rel="noopener noreferrer">微軟的免費中文教學</a>開始。還有人會要<b>專題成果</b>和<b>成績單</b>，先準備好電子檔。</p><p>找職缺：104、Cake、Yourator 搜尋「實習」，加上學校職涯中心和系辦公告。想拿學分的話，先問系辦：哪一年可以修、要先交什麼文件。</p>
+  <h2 id="ap-when" style="margin-top:44px">1. 什麼時候投</h2><p><b>${n[0]}。</b>${n[1]}</p><ul><li><b>暑期實習：</b>7 到 8 月上班。下面查到的例子，多在 3 到 5 月收件。大公司名額少、很多人投。</li><li><b>一年期實習：</b>升大四的 7 月做到隔年 6、7 月，資訊類很多。<b>大三下的 2 到 5 月就要投</b>，等到大四才找就錯過了。</li><li><b>長期實習：</b>學期中每週 2 到 3 天，至少做半年，全年都有缺。中小型公司多，比較看作品和能上班的時間。</li><li><b>留任型實習：</b>給快畢業的人，前一年 10 到 11 月就截止。</li><li><b>由學校報名的實習：</b>有些公司只收學校送的名單，自己投沒有用。每年 9 月起，每週看一次系網的「實習」公告。</li></ul><p><b>有成績門檻的，要提早一年準備。</b>例如「各學期平均 70 分以上」，差一個學期就可能不能報。先看歷年成績單，再決定要不要把它當目標。</p><div id="apw"></div><h3>這些公告最常要的技能</h3><p>HTML、CSS、JavaScript、SQL，加上 C#（.NET）、Java、Python 其中一種。這裡有教 SQL、Python、JavaScript，也有十課<a href="#csharp"><b>C# 入門</b></a>。沒有教 Java。想投銀行、證券的資訊部，先把一種學熟就好。還有人會要<b>專題成果</b>和<b>成績單</b>，先準備好電子檔。</p><p>找職缺：104、Cake、Yourator 搜尋「實習」，加上學校職涯中心和系辦公告。想拿學分的話，先問系辦：哪一年可以修、要先交什麼文件。</p>
   <h2 id="ap-cv" style="margin-top:44px">2. 寫履歷</h2><p>打字就會自動存在這台裝置。不要寫身分證字號、地址和生日。</p>${CVF.map(f=>`<label for="cv-${f[0]}"><b>${f[1]}</b></label><textarea id="cv-${f[0]}" data-a="cv.${f[0]}" data-cv rows="${f[3]}" maxlength="600" style="min-height:0;margin:4px 0 14px" placeholder="${esc(f[2])}">${esc(get('a:cv.'+f[0],''))}</textarea>`).join('')}
   <p><b>技能：</b>${K.length?`${K.map(esc).join('、')}。這些你閉卷考過了，可以放心寫。`:'你還沒通過任何一項閉卷考，所以這裡先空著。<a href="#skill-exam">去考一項</a>，通過後會自動出現。'}</p><h3>自動檢查</h3><div id="cvc"></div><h3>履歷草稿</h3><div class="paper" id="cvt" style="white-space:pre-wrap;overflow-wrap:anywhere"></div><div class="row" style="margin-top:12px"><button class="go" id="cvb">複製草稿</button><a class="btn" href="#work">去成果夾挑作品</a><small class="dim" id="cvm" role="status"></small></div>
   <details><summary>成績普通要不要寫？</summary><p>對方沒問，可以不寫，把位置留給作品。對方要成績單就照實交，不能改數字。有些計畫一定要成績單，例如上面的審計實習，先看清楚再決定要不要花時間投。</p></details>
@@ -3669,11 +4738,33 @@ function skillPage(){const P=EXAMS.filter(e=>passes(e.id).length).length,Q=EXAMS
 /* ---------- 新手起步 ---------- */
 const ST={data:[{n:'五個商品',sql:'SELECT name AS 商品, price AS 售價, cost AS 成本 FROM products ORDER BY product_id LIMIT 5'}]};
 const S0=[['按上面的「複製，貼到試算表」。打開 <a href="https://sheets.new">Google 試算表</a>，點左上角 A1，按 Ctrl + V。','會看到三欄：商品在 A、售價在 B、成本在 C。第 1 列是標題，資料從第 2 列開始。'],['點 D1，輸入「毛利」。點 D2，輸入 <code>=B2-C2</code>，按 Enter。','D2 應該出現 2490。羽絨冬被賣 4,980，成本 2,490，差的就是毛利。「=」是告訴它：這是要算的，不是文字。'],['點一下 D2，抓住右下角的小圓點，往下拉到 D6。','每一列都算好了。點 D3 看，公式自動變成 =B3-C3。這就是試算表省時間的地方。'],['點 E1，輸入「毛利率」。E2 輸入 <code>=D2/B2</code>，往下拉，再按工具列的 %。','E2 應該是 50%。意思是每賣 100 元，留下 50 元。'],['點 D8，輸入 <code>=SUM(D2:D6)</code>。','「D2:D6」是從 D2 到 D6。它把五個毛利加起來。'],['故意弄壞它：把 B3 改成文字「很貴」。','D3 變成 #VALUE!，意思是「你叫我拿文字去減」。按 Ctrl + Z 復原。看過錯誤訊息，以後就不會怕。']];
+/* ---------- C# 入門：獨立的十課，不算在 23 站裡 ---------- */
+const csG=i=>{try{const x=JSON.parse(get('a:cs.'+i,'{}'));return x&&Array.isArray(x.p)?x:{p:[]}}catch{return{p:[]}}},csOK=i=>{const x=csG(i);return x.d?CSD.L[i].q.filter((q,j)=>x.p[j]===q.a).length:-1};
+const FID='<a class="btn" href="https://dotnetfiddle.net/" target="_blank" rel="noopener noreferrer">打開線上練習場</a>',csCode=(t,n,web)=>`<pre tabindex="0">${esc(t)}</pre><div class="row" style="margin-bottom:14px"><button type="button" data-cc="${n}">複製程式</button>${web?'':FID}<small class="dim" role="status"></small></div>`;
+function csPage(k){const n=+k,l=CSD.L[n-1];if(!l)return csHome();const i=n-1,X=csG(i),done=!!X.d,web=l.nr==2;
+  main.innerHTML=`<section class="nar"><p class="dim">C# 入門，第 ${n} 課，共 ${CSD.L.length} 課</p><h1>${l.t}</h1><p class="big">${l.w}</p>${l.p.map(x=>`<p>${x}</p>`).join('')}
+  <h2 style="margin-top:36px">和學過的比一比</h2><div class="vs"><div><b>${l.py.startsWith('--')?'SQL':'Python'}</b><pre style="padding:0;margin:8px 0 0">${esc(l.py.replace(/^-- SQL\n/,''))}</pre></div><div><b>C#</b><pre style="padding:0;margin:8px 0 0">${esc(l.cs)}</pre></div></div>
+  ${l.steps?`<h2 style="margin-top:36px">照著做</h2>${l.steps.map((x,j)=>`<div class="do"><span>${j+1}</span><div><p>${x[0]}。</p><p class="dim">${x[1]}</p></div></div>`).join('')}`:''}
+  <h2 style="margin-top:36px">${web?'Program.cs 的內容':'完整範例'}</h2><p>${l.nr==1?'這段先看懂就好，不用執行。':web?'整份複製，貼進 Program.cs。':'先猜會印出什麼，再複製，貼到線上練習場，按上面的 Run。'}</p>${csCode(l.code,'code',l.nr)}${l.out?`<details><summary>看它會印出什麼</summary><pre>${esc(l.out)}</pre></details>`:''}
+  <h3>看懂重要的幾行</h3><div class="scroll"><table><tbody>${l.li.map(x=>`<tr><td><code>${esc(x[0])}</code></td><td>${esc(x[1])}</td></tr>`).join('')}</tbody></table></div>
+  <h3>常見的錯誤訊息</h3>${l.bug.map(x=>`<p><code>${esc(x[0])}</code><br>${esc(x[1])}</p>`).join('')}
+  <h2 style="margin-top:36px">換你動手</h2><p>${esc(l.do)}</p><details><summary>自己試過了，看參考寫法</summary>${csCode(l.ans,'ans',l.nr)}${l.aout?`<p>會印出：</p><pre>${esc(l.aout)}</pre>`:''}</details>
+  <h2 style="margin-top:36px">檢查有沒有懂</h2><p>四題都選完再交卷，交卷後才看得到答案。</p><form id="csq">${l.q.map((q,j)=>{const ok=X.p[j]===q.a;return`<div class="q"><p id="csl${j}">${j+1}. ${esc(q.q)}</p>${q.c?`<pre tabindex="0">${esc(q.c)}</pre>`:''}<div role="radiogroup" aria-labelledby="csl${j}">${q.o.map((o,v)=>`<label class="opt"><input type="radio" name="cs${j}" value="${v}" ${X.p[j]===v?'checked':''} ${done?'disabled':''}><span>${esc(o)}</span></label>`).join('')}</div>${done?`<div class="ans"><p><span class="${ok?'ok':'no'}">${ok?'答對了':`不對，答案是「${esc(q.o[q.a])}」`}</span></p><p style="margin:0">${esc(q.e)}</p></div>`:''}</div>`}).join('')}<div class="row">${done?`<b>答對 ${csOK(i)}／${l.q.length} 題</b><button type="button" id="csr">清掉，重做這組</button>`:'<button class="go">交卷</button>'}<small class="dim" id="csm" role="status"></small></div></form>
+  <div class="nb"><span>${n>1?`<a href="#csharp-${n-1}">← 第 ${n-1} 課</a>`:'<a href="#csharp">← 課程表</a>'}</span><span>${n<CSD.L.length?`<a href="#csharp-${n+1}">第 ${n+1} 課 →</a>`:'<a href="#csharp">作品和面試題 →</a>'}</span></div></section>`;
+  $$('[data-cc]').forEach(b=>b.onclick=async()=>{const m=$('small',b.parentNode);m.textContent=await copy(l[b.dataset.cc])?'已複製。':'沒有複製成功，請長按程式自己選取。'});
+  const F=$('#csq'),pick=()=>l.q.map((q,j)=>{const e=$(`[name=cs${j}]:checked`,F);return e?+e.value:null});
+  F.onchange=()=>put('a:cs.'+i,JSON.stringify({p:pick()}));
+  F.onsubmit=e=>{e.preventDefault();if(done)return;const p=pick(),z=p.map((x,j)=>x==null?j+1:0).filter(Boolean);if(z.length){$('#csm').textContent=`第 ${z.join('、')} 題還沒選。`;return}put('a:cs.'+i,JSON.stringify({p,d:Date.now()}));render(true);$('#csq').scrollIntoView();toast(`答對 ${csOK(i)}／${l.q.length} 題`)};
+  if(done)$('#csr').onclick=()=>{put('a:cs.'+i,JSON.stringify({p:[]}));render(true);$('#csq').scrollIntoView()}}
+function csHome(){const K=CSD.L.map((l,i)=>csOK(i)),n=K.filter(x=>x>=0).length,nx=K.indexOf(-1);main.innerHTML=`<section><h1>C# 入門</h1><p class="big">很多銀行、證券和軟體公司的資訊實習，會寫「熟悉 C# 或 .NET」。</p><p>這裡從零教，共 ${CSD.L.length} 課。先學過這裡的 SQL 和 Python 會快很多，沒學過也看得懂。這是額外的課，不影響 23 站的進度。</p><p>學完可以看懂簡單的 C# 程式，做出一個小型查詢 API。<b>離「熟悉」還有一段距離</b>，要把下面的作品做完，才有東西能拿給面試官看。</p><div class="row"><a class="btn go" href="#csharp-${nx<0?1:nx+1}">${n==0?'從第 1 課開始':nx<0?'從頭複習':`繼續第 ${nx+1} 課`}</a><small class="dim">已完成 ${n}／${CSD.L.length} 課</small></div>
+  <h2 style="margin-top:44px">怎麼執行</h2><ol><li>按課文裡的「複製程式」。</li><li>打開 <a href="https://dotnetfiddle.net/" target="_blank" rel="noopener noreferrer">.NET Fiddle</a>。它是免費網站，不用登入。</li><li>點程式那一區，全選，貼上，按上面的 Run。結果在下面。</li></ol><p>不用按 Save。存檔預設是公開的，<b>不要貼公司的程式、密碼或個人資料</b>。用電腦做比較方便，這一步需要網路。</p></section>
+  <section><h2>十課</h2>${CSD.L.map((l,i)=>`<div class="do"><span>${i+1}</span><div><p><a href="#csharp-${i+1}"><b>${l.t}</b></a></p><p class="dim">${l.w}${K[i]>=0?` <b class="${K[i]==l.q.length?'ok':'no'}">答對 ${K[i]}／${l.q.length}</b>`:''}</p></div></div>`).join('')}</section>
+  <section><h2>${CSD.P.t}</h2><p>${CSD.P.p}</p><ol>${CSD.P.s.map(x=>`<li>${x}</li>`).join('')}</ol><h2 style="margin-top:44px">面試可能會問</h2><p>先自己講一次，再打開看重點。</p>${CSD.P.iv.map(x=>`<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('')}<p style="margin-top:24px">想學更多，看<a href="https://learn.microsoft.com/zh-tw/training/paths/get-started-c-sharp-part-1/" target="_blank" rel="noopener noreferrer">微軟的免費中文課程</a>。</p><div class="row"><a class="btn" href="#apply">去投實習</a></div></section>`}
 function startPage(){main.innerHTML=`<section><h1>完全沒學過，從這裡開始</h1><p class="big">先花 30 分鐘，親手做出第一張會自己算的表。</p><p>不用先背名詞。照著做，每一步做完再點開，看結果一不一樣。</p>${files(ST).map((f,n)=>`<div class="row" style="margin-bottom:12px" data-file="${n}"><b>${f.n}</b><button data-dl hidden>下載 CSV</button><button data-cp>複製，貼到試算表</button><small class="dim" role="status"></small></div>`).join('')}${S0.map((x,n)=>`<div class="do"><span>${n+1}</span><div><p>${x[0]}</p><details><summary>做完了，看結果對不對</summary><p>${x[1]}</p></details></div></div>`).join('')}<p>做到這裡，你已經會公式、往下拉、加總和看錯誤訊息。第 1 站和第 2 站就是從這裡往上加。</p><div class="row"><a class="btn go" href="#u1">前往第 1 站</a></div></section>
   <section class="cols"><div><h3>每一站照這個順序</h3><ol><li>看「新手先看」，跟著一步一步想。</li><li>一次讀一段，用自己的話講一次。</li><li>做練習，整組交卷再看答案。</li><li>隔天再做困難作業，不要同一天。</li><li>用真的工具做一次，留下作品。</li><li>考閉卷考，一週後再考一次。</li></ol><p>同時就可以<a href="#apply">準備投實習</a>，不用等全部學完。</p></div><div><h3>卡住的時候</h3><ol><li>把錯誤訊息唸出來，先看懂它說什麼。</li><li>把題目縮小：先算一列，再算全部。</li><li>回去做範例，改一個地方，看結果怎麼變。</li><li>15 分鐘還不行，再看提示或問老師。</li></ol><p>一直問「為什麼是這個答案」，不要只記答案。</p></div><div><h3>不用擔心的事</h3><ul><li>數學只會用到加減乘除和百分比。A/B 測試那站有根號，但有計算機。</li><li>公式忘了很正常，<a href="#sheet">速查表</a>隨時可以查。</li><li>被主管退件是設計好的。第一次就通過，代表作業太簡單。</li></ul></div></section>`;fileBtns(ST)}
 /* ---------- 換頁、返回、提醒 ---------- */
 let last='';const trail=[];
-const parent=h=>{const m=h.match(/^(u\d+)-/);return m?m[1]:/^exam-/.test(h)?'skill':/^drill-/.test(h)?'drill':/^review-/.test(h)?'review':/^(test|redo|drill|sql|code)$/.test(h)?'practice':'home'};
+const parent=h=>{const m=h.match(/^(u\d+)-/);return m?m[1]:/^exam-/.test(h)?'skill':/^drill-/.test(h)?'drill':/^review-/.test(h)?'review':/^csharp-/.test(h)?'csharp':/^(test|redo|drill|sql|code|csharp)$/.test(h)?'practice':'home'};
 let tt=0;function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,4500)}
 const resets=()=>$$('[data-rs]').forEach(b=>{const t=document.getElementById(b.dataset.rs),q=findQ(t.dataset.a);b.hidden=!q?.st||t.disabled});
 function pending(h){const e=$('#live'),x=XP&&!XP.sub&&h!='exam-'+XP.id,q=QP&&!QP.sub&&h!=home2(QP);e.hidden=!(x||q);if(e.hidden)return;e.innerHTML=`<span>${x?`閉卷考「${EXAMS.find(z=>z.id==XP.id).t}」還沒交，計時沒有停`:'還有一組題目沒交'}</span><a class="btn go" href="#${x?'exam-'+XP.id:home2(QP)}">回去作答</a><button id="drop">放棄</button>`;$('#drop').onclick=()=>{if(x)XP=null;else QP=null;pending(h)}}
@@ -3681,11 +4772,11 @@ const home2=q=>q.kind=='drill'?'drill-'+q.st:q.kind;
 function render(keep){const h=location.hash.slice(1)||'home',m=h.match(/^(u\d+)(?:-([phr]|\d+))?$/),u=m&&BY[m[1]],moved=h!=last;let y=0;
   if(moved){last=h;if(trail.length)trail.at(-1).y=scrollY;if(trail.at(-2)?.h==h){trail.pop();y=trail.at(-1).y}else trail.push({h,y:0})}
   $('#back').hidden=h=='home'&&trail.length<2;
-  const G=/^(practice|test|redo|drill.*|sql|code)$/.test(h)?'practice':u||h=='home'?'home':/^(skill|exam-)/.test(h)?'skill':h.startsWith('review')?'review':/^(start|guide|data)$/.test(h)?'more':/^(apply|gig)$/.test(h)?'jobs':h,N=[['home','路線'],['practice','練習'],['review','複習'],['skill','我的實力'],['terms','名詞'],['sheet','速查表'],['jobs','職缺'],['work','成果夾'],['more','更多']],A=(k,t,g)=>`<a href="#${k}" ${k==g?'aria-current="page"':''}>${t}</a>`;
+  const G=/^(practice|test|redo|drill.*|sql|code|csharp.*)$/.test(h)?'practice':u||h=='home'?'home':/^(skill|exam-)/.test(h)?'skill':h.startsWith('review')?'review':/^(start|guide|data)$/.test(h)?'more':/^(apply|gig)$/.test(h)?'jobs':h,N=[['home','路線'],['practice','練習'],['review','複習'],['skill','我的實力'],['terms','名詞'],['sheet','速查表'],['jobs','職缺'],['work','成果夾'],['more','更多']],A=(k,t,g)=>`<a href="#${k}" ${k==g?'aria-current="page"':''}>${t}</a>`;
   $('#nav').innerHTML=N.map(([k,t])=>A(k,t,G)).join('');$('#tabs').innerHTML=N.filter(x=>/home|practice|review|skill|more/.test(x[0])).map(([k,t])=>A(k,t,/start|jobs|work|sheet|terms/.test(G)?'more':G)).join('');
   if(XP?.sub&&h!='exam-'+XP.id)XP=null;if(QP?.sub&&h!=home2(QP))QP=null;if(h!='review-cards')FC=null;CUR=null;
   main.className=/^(skill|jobs)$/.test(h)&&!y&&moved?'lazy':'';
-  try{if(h.startsWith('exam-'))examPage(h.slice(5));else if(u)unit(u,u[m[2]]&&/[phr]/.test(m[2])?m[2]:'');else if(h.startsWith('review'))reviewPage(h.slice(7));else if(h.startsWith('drill'))sitting('drill',h.slice(6));else({start:startPage,skill:skillPage,'skill-exam':skillPage,practice:practicePage,test:()=>sitting('test'),redo:()=>sitting('redo'),sql:sqlPage,code:codePage,sheet:sheetPage,jobs:jobsPage,gig:gigPage,work:workPage,terms:termsPage,more:morePage,guide:guidePage,data:dataPage,apply:applyPage}[h]||home)();}catch(e){console.error(e);main.innerHTML='<section class="nar"><h1>這一頁打不開</h1><p>你的進度還在。先重新整理一次；還是不行，就到「備份和重置」下載備份。</p><div class="row"><button class="go" id="rl">重新整理</button><a class="btn" href="#home">回首頁</a><a class="btn" href="#data">備份和重置</a></div></section>';$('#rl').onclick=()=>location.reload()}
+  try{if(h.startsWith('exam-'))examPage(h.slice(5));else if(/^csharp/.test(h))csPage(h.slice(7));else if(u)unit(u,u[m[2]]&&/[phr]/.test(m[2])?m[2]:'');else if(h.startsWith('review'))reviewPage(h.slice(7));else if(h.startsWith('drill'))sitting('drill',h.slice(6));else({start:startPage,skill:skillPage,'skill-exam':skillPage,practice:practicePage,test:()=>sitting('test'),redo:()=>sitting('redo'),sql:sqlPage,code:codePage,sheet:sheetPage,jobs:jobsPage,gig:gigPage,work:workPage,terms:termsPage,more:morePage,guide:guidePage,data:dataPage,apply:applyPage}[h]||home)();}catch(e){console.error(e);main.innerHTML='<section class="nar"><h1>這一頁打不開</h1><p>你的進度還在。先重新整理一次；還是不行，就到「備份和重置」下載備份。</p><div class="row"><button class="go" id="rl">重新整理</button><a class="btn" href="#home">回首頁</a><a class="btn" href="#data">備份和重置</a></div></section>';$('#rl').onclick=()=>location.reload()}
   if(u&&m[2]=='r'&&root.classList.contains('mob')&&!PHONEOK.includes(u.id))$$('#main h2').find(x=>!x.closest('.band'))?.insertAdjacentHTML('beforebegin','<p class="no">這個任務要用電腦做，手機不好操作。可以先在手機看步驟，再到電腦打開。</p>');
   closeTerm();mark1();fit();if(h=='sql'||CUR&&needDB(CUR.items))getDB().catch(()=>{});
   pending(h);const at=u&&/^\d+$/.test(m[2]||'')?$('#l-'+m[2]):h=='skill-exam'?$('#exams'):null,go=()=>{if(y)scrollTo(0,y);else if(at)at.scrollIntoView()};
